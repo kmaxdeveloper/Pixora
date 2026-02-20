@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@+id/winOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/appTheme"
+    android:visibility="visible"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- #66000000 -->
+    <!-- Rotating Ray -->
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/lottieRay"
+        android:layout_width="360dp"
+        android:layout_height="360dp"
+        android:layout_gravity="center"
+        app:lottie_rawRes="@raw/lottie_animation_rotating_ray"
+        app:lottie_loop="true"
+        android:padding="4dp"
+        app:lottie_autoPlay="false"/>
+
+    <!-- Coin + Text (CENTER) -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/coinContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/coinIcon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/image_leaf_coin"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/coinText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="+20"
+            android:textColor="#FFD700"
+            android:textSize="28sp"
+            android:padding="6dp"
+            android:textStyle="bold"/>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- WIN TITLE -->
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/winTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="120dp"
+        android:text="SIZ YUTDINGIZ!"
+        android:textSize="26sp"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"/>
+
+    <!-- BUTTONS -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/buttonContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="24dp"
+        android:orientation="vertical">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnX2"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:padding="12dp"
+            android:background="@drawable/style_button_solided"
+            android:drawablePadding="8dp"
+            android:text="x2 tanga (Reklama)"
+            android:backgroundTint="#FFD700"
+            android:drawableStart="@drawable/image_video_32px"
+            android:textColor="@color/black"/>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnNext"
+            android:layout_width="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/style_button"
+            android:padding="12dp"
+            android:drawablePadding="8dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="Keyingi bosqich"
+            android:textColor="@color/black"
+            android:drawableStart="@drawable/image_right_arrow"/>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:text="Ortga qaytish"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:textColor="@color/black"
+            android:drawablePadding="8dp"
+            android:drawableStart="@drawable/image_back_32px"
+            android:background="@drawable/style_button"
+            android:padding="12dp"/>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</FrameLayout>
+
+

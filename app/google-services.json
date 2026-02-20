@@ -1,0 +1,56 @@
+{
+  "project_info": {
+    "project_number": "566663210842",
+    "firebase_url": "https://kmax-games-default-rtdb.firebaseio.com",
+    "project_id": "kmax-games",
+    "storage_bucket": "kmax-games.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:566663210842:android:7de6e9b4867b9b7a67f563",
+        "android_client_info": {
+          "package_name": "uz.kmax.pixora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "566663210842-345mpm3de2i2p7bvgh1q78vdcak7cbe0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "uz.kmax.pixora",
+            "certificate_hash": "17779ca4049fe93cd3c4099a1c38ce7694fc7f0a"
+          }
+        },
+        {
+          "client_id": "566663210842-tiao6qpv3mc9oqlqko1jnui1repto8jv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "uz.kmax.pixora",
+            "certificate_hash": "a50e474e9967c5bf7c8cc941e4f4639c33e89cc4"
+          }
+        },
+        {
+          "client_id": "566663210842-lt32p4r1mf5615v1v77gqboueukp48l0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7BOTMEHzLoLctURnmDZWQoY9ElnC8UTk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "566663210842-lt32p4r1mf5615v1v77gqboueukp48l0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

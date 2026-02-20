@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:layout_gravity="center"
+    android:layout_margin="16dp"
+    android:background="@drawable/bottom_dialog_bg">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Help Window"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:drawableStart="@drawable/image_help"
+        android:drawablePadding="8dp"
+        android:textColor="#0D47A1"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select help option"
+        android:textSize="14sp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- 50 COINS -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/letter"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Reveal 1 Letter   -  40 Coin"
+        android:layout_marginBottom="10dp"
+        android:gravity="center"
+        android:textAllCaps="false"
+        android:background="@drawable/style_button"
+        android:padding="16dp"
+        android:textColor="@color/black"
+        android:fontFamily="@font/fredoka_500"
+        android:drawableStart="@drawable/image_alphabet_32px"/>
+
+    <!-- 100 COINS -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/remove"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:drawableStart="@drawable/image_clear_32px"
+        android:text="Remove Letters - 90 Coin"
+        android:layout_marginBottom="10dp"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:background="@drawable/style_button"
+        android:padding="16dp"/>
+
+    <!-- 500 COINS -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/solve"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Solve Word -  180 Coin"
+        android:layout_marginBottom="20dp"
+        android:textAllCaps="false"
+        android:drawableStart="@drawable/image_right_arrow"
+        android:padding="16dp"
+        android:textColor="@color/black"
+        android:background="@drawable/style_button"/>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnCancel"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="Cancel"
+        android:textColor="@color/black"
+        android:drawableStart="@drawable/image_cancel_32px"
+        android:padding="16dp"
+        android:background="@drawable/style_button"/>
+
+</LinearLayout>
