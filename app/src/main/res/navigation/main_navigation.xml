@@ -26,6 +26,12 @@
         android:name="uz.kmax.pixora.presentation.fragment.main.MenuFragment"
         android:label="Menu Fragment"
         tools:layout="@layout/fragment_menu">
+
+        <deepLink
+            android:id="@+id/menuDeepLink"
+            app:uri="pixora://menu"
+            app:action="android.intent.action.VIEW" />
+
         <action
             android:id="@+id/action_menuFragment_to_gameFragment"
             app:destination="@id/gameFragment"
@@ -77,16 +83,6 @@
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/fade_out"/>
 
-        <action
-            android:id="@+id/action_menuFragment_to_gameFragment2"
-            app:destination="@id/gameFragment2"
-            app:popUpTo="@id/menuFragment"
-            app:popUpToInclusive="true"
-
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/fade_out"/>
     </fragment>
     <fragment
         android:id="@+id/gameFragment"
@@ -103,6 +99,32 @@
             app:exitAnim="@anim/fade_out"
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/fade_out"/>
+        <action
+            android:id="@+id/action_gameFragment_to_endGameFragment"
+            app:destination="@id/endGameFragment"
+            app:popUpTo="@id/gameFragment"
+            app:popUpToInclusive="true"
+
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out"/>
+    </fragment>
+    <fragment
+        android:id="@+id/endGameFragment"
+        android:name="uz.kmax.pixora.presentation.fragment.main.EndGameFragment"
+        android:label="End Game Fragment"
+        tools:layout="@layout/fragment_end_game">
+        <action
+            android:id="@+id/action_endGameFragment_to_menuFragment"
+            app:destination="@id/menuFragment"
+            app:popUpTo="@id/endGameFragment"
+            app:popUpToInclusive="true"
+
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out"/>
     </fragment>
     <fragment
         android:id="@+id/shopFragment"
@@ -112,6 +134,16 @@
         <action
             android:id="@+id/action_shopFragment_to_menuFragment"
             app:destination="@id/menuFragment"
+            app:popUpTo="@id/shopFragment"
+            app:popUpToInclusive="true"
+
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out"/>
+        <action
+            android:id="@+id/action_shopFragment_to_userRegisterFragment"
+            app:destination="@id/userRegisterFragment"
             app:popUpTo="@id/shopFragment"
             app:popUpToInclusive="true"
 
@@ -179,20 +211,4 @@
             app:popExitAnim="@anim/fade_out"/>
     </fragment>
 
-    <fragment
-        android:id="@+id/gameFragment2"
-        android:name="uz.kmax.pixora.presentation.fragment.main.GameFragment4"
-        android:label="TestGameFragment"
-        tools:layout="@layout/fragment_game2">
-        <action
-            android:id="@+id/action_userRegisterFragment_to_menuFragment"
-            app:destination="@id/menuFragment"
-            app:popUpTo="@id/gameFragment2"
-            app:popUpToInclusive="true"
-
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/fade_out"/>
-    </fragment>
 </navigation>

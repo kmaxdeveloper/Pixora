@@ -2,11 +2,13 @@ package uz.kmax.pixora.data.ads
 
 import android.app.Activity
 import com.google.android.gms.ads.AdView
+import uz.kmax.pixora.data.manager.SharedPref
 import javax.inject.Inject
 
 class AdsManager @Inject constructor(
     private val admobManager: AdmobManager,
-    private val yandexManager: YandexAdsManager
+    val yandexManager: YandexAdsManager,
+    private val sharedPref: SharedPref
 ) {
     private var statusYandexAds : Boolean = false
     private var statusAdmobAds : Boolean = false
@@ -65,47 +67,90 @@ class AdsManager @Inject constructor(
         }
     }
 
-    fun showAds(activity: Activity,onResultShowAds: ((boolean:Boolean) -> Unit)? = null){
-        if (admobManager.admobIsReady()){
-            admobManager.showInterstitialAd(activity){
-                onResultShowAds?.invoke(it)
+    private var lastAdShowTime: Long = 0L
+    private val DAILY_AD_LIMIT = 25
+
+    fun showAds(activity: Activity, onResultShowAds: ((boolean: Boolean) -> Unit)? = null) {
+        if (sharedPref.getNoAdsStatus()) {
+            onResultShowAds?.invoke(false)
+            return
+        }
+
+        // Kunlik limitni tekshirish
+        if (sharedPref.getAdCountToday() >= DAILY_AD_LIMIT) {
+            onResultShowAds?.invoke(false)
+            return
+        }
+
+        val currentTime = System.currentTimeMillis()
+        // 60 soniyalik cool-down (Invalid Traffic oldini olish uchun)
+        if (currentTime - lastAdShowTime < 60_000L) {
+            onResultShowAds?.invoke(false)
+            return
+        }
+
+        if (admobManager.admobIsReady()) {
+            admobManager.showInterstitialAd(activity) { success ->
+                if (success) {
+                    lastAdShowTime = System.currentTimeMillis()
+                    sharedPref.incrementAdCountToday()
+                }
+                onResultShowAds?.invoke(success)
             }
-        }else if (yandexManager.yandexIsReady()){
-            yandexManager.showYandexAds(activity){
-                onResultShowAds?.invoke(it)
+        } else if (yandexManager.yandexIsReady()) {
+            yandexManager.showYandexAds(activity) { success ->
+                if (success) {
+                    lastAdShowTime = System.currentTimeMillis()
+                    sharedPref.incrementAdCountToday()
+                }
+                onResultShowAds?.invoke(success)
             }
-        }else{
+        } else {
             onResultShowAds?.invoke(false)
         }
     }
 
     fun loadBanners(adView: AdView){
+        if (sharedPref.getNoAdsStatus()) {
+            adView.visibility = android.view.View.GONE
+            return
+        }
         admobManager.loadBannerAd(adView)
     }
 
     fun initRewardedAds(){
         admobManager.initRewarded()
+        yandexManager.loadRewardedAds()
 
         admobManager.setOnRewardedAdsListener {
             when(it) {
                 1->{
                     onRewardedAdsDismissListener?.invoke(3)
                 }
-                0->{}
-                2->{}
-                3->{}
-                4->{}
+                else -> {}
             }
+        }
+
+        yandexManager.setOnYandexRewardedAdDismissListener { rewardAmount ->
+            onRewardedAdsDismissListener?.invoke(rewardAmount)
         }
     }
 
-    fun showRewardedAds(activity: Activity,onResultShowAds: ((reward: Int,adsStatus: Boolean) -> Unit)? = null){
-        admobManager.showRewardedAds(activity){reward, status->
-            onResultShowAds?.invoke(reward,status)
+    fun showRewardedAds(activity: Activity, onResultShowAds: ((reward: Int, adsStatus: Boolean) -> Unit)? = null){
+        if (admobManager.admobRewardedAdsIsReady()) {
+            admobManager.showRewardedAds(activity) { reward, status ->
+                onResultShowAds?.invoke(reward, status)
+            }
+        } else if (yandexManager.yandexRewardedIsReady()) {
+            yandexManager.showYandexRewardedAds(activity) { reward, status ->
+                onResultShowAds?.invoke(reward, status)
+            }
+        } else {
+            onResultShowAds?.invoke(0, false)
         }
     }
 
     fun admobRewardedAdsReady(): Boolean{
-        return admobManager.admobRewardedAdsIsReady()
+        return admobManager.admobRewardedAdsIsReady() || yandexManager.yandexRewardedIsReady()
     }
 }

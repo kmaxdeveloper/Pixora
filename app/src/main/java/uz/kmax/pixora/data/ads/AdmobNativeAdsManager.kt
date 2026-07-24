@@ -14,31 +14,42 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.yandex.mobile.ads.banner.BannerAdView
 import uz.kmax.pixora.R
 
 class AdmobNativeAdsManager {
     private var currentNativeAd: NativeAd? = null
     private var adCard : CardView? = null
     private var adView : NativeAdView? = null
+    private var yandexBannerView: BannerAdView? = null
 
-    fun init(setAdCard: CardView,setAdView: NativeAdView){
+    fun init(setAdCard: CardView, setAdView: NativeAdView, yandexBanner: BannerAdView? = null){
         adCard = setAdCard
         adView = setAdView
+        yandexBannerView = yandexBanner
     }
 
-    fun loadNativeAd(context : Context) {
+    fun loadNativeAd(context : Context, yandexAdsManager: YandexAdsManager? = null) {
         val adLoader = AdLoader.Builder(context, "ca-app-pub-4664801446868642/3345589923")
             .forNativeAd { ad: NativeAd ->
                 currentNativeAd?.destroy()
                 currentNativeAd = ad
 
                 if (adCard != null && adView != null) {
+                    yandexBannerView?.visibility = View.GONE
+                    adView?.visibility = View.VISIBLE
                     displayNativeAd(adCard!!, adView!!, ad)
                 }
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(adError: LoadAdError) {
                     Log.e("AdMob", "Native ad failed to load: ${adError.message}")
+                    // AdMob yuklanmasa, Yandex Bannerini yuklaymiz
+                    if (yandexBannerView != null && yandexAdsManager != null) {
+                        adView?.visibility = View.GONE
+                        yandexAdsManager.loadBanner(yandexBannerView!!)
+                        adCard?.visibility = View.VISIBLE
+                    }
                 }
             })
             .withNativeAdOptions(NativeAdOptions.Builder().build())

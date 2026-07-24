@@ -1,332 +1,519 @@
 package uz.kmax.pixora.presentation.fragment.main
 
-import android.util.Log
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.bumptech.glide.Glide
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import uz.kmax.base.extension.onFragmentBackPressed
 import uz.kmax.base.fragment.BaseFragmentNV
 import uz.kmax.pixora.R
 import uz.kmax.pixora.data.ads.AdmobNativeAdsManager
 import uz.kmax.pixora.data.ads.AdsManager
-import uz.kmax.pixora.data.manager.NewGameManager
+import uz.kmax.pixora.data.extension.checkInternet
+import uz.kmax.pixora.data.manager.HapticFeedbackManager
+import uz.kmax.pixora.data.manager.NetworkManager
 import uz.kmax.pixora.data.manager.SharedPref
+import uz.kmax.pixora.data.manager.SoundEffects
 import uz.kmax.pixora.databinding.FragmentGameBinding
+import uz.kmax.pixora.data.helper.NotificationHelper
+import uz.kmax.pixora.data.helper.ReviewHelper
 import uz.kmax.pixora.presentation.dialog.HelpDialog
 import uz.kmax.pixora.presentation.dialog.SkipLevelDialog
 import uz.kmax.pixora.presentation.dialog.WinDialog
+import uz.kmax.pixora.presentation.viewmodel.GameViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class GameFragment : BaseFragmentNV<FragmentGameBinding>(FragmentGameBinding::inflate) {
-    private var imageList: ArrayList<AppCompatImageView> = ArrayList()
-    private var wordList: ArrayList<AppCompatButton> = ArrayList()
-    private var letterList: ArrayList<AppCompatButton> = ArrayList()
-    private var helpDialog = HelpDialog()
-    private lateinit var newGameManager: NewGameManager
-    private var level = 1
-    @Inject
-    lateinit var sharedPref: SharedPref
 
-    // Resume Data Fields-------
-    private var resumeWordStaticList: ArrayList<Int> = ArrayList()
-    private val resumeLetterList = ArrayList<Int>()
-    private val resumeWordList = ArrayList<String>()
-    private var coin = 0
-    private var currentWord = ""
-    @Inject
-    lateinit var adsManager: AdsManager
-    private var nativeAdsManager = AdmobNativeAdsManager()
-    private var skipLevelDialog = SkipLevelDialog()
+    private val gameViewModel: GameViewModel by viewModels()
+
+    private val imageList = ArrayList<AppCompatImageView>()
+    private val wordList  = ArrayList<AppCompatButton>()
+    private val letterList = ArrayList<AppCompatButton>()
+
+    @Inject lateinit var sharedPref: SharedPref
+    @Inject lateinit var adsManager: AdsManager
+    @Inject lateinit var soundEffects: SoundEffects
+    @Inject lateinit var networkManager: NetworkManager
+    @Inject lateinit var hapticFeedbackManager: HapticFeedbackManager
+
+    private val nativeAdsManager = AdmobNativeAdsManager()
+    private val helpDialog       = HelpDialog()
+    private val skipLevelDialog  = SkipLevelDialog()
     private lateinit var winDialog: WinDialog
+    
+    private var winDialogShown = false
+    private var levelsSolvedInSession = 0
 
     override fun onViewCreated() {
-        ///////////////////////////////////////
-        level = sharedPref.getLevelStatus()
-        coin = sharedPref.getCoinCount()
-        ///////////////////////////////////////
-        //
-        //
-        // /
-        newGameManager = NewGameManager(this)
-        newGameManager.setLevel(level)
-        lifecycleScope.launch(Dispatchers.IO){
-            newGameManager.init {status ->
-                if (status) {
-                    val isResume = sharedPref.getResume()
-                    if (isResume) {
-                        val letters = sharedPref.getLetterVisibility()
-                        val wordStatic = sharedPref.getWordStaticList(currentWord.length)
-                        val allLetters = sharedPref.getAllLetters(currentWord.length)
+        winDialog = WinDialog(requireContext())
+        imageList.clear()
+        imageList.addAll(listOf(binding.img1, binding.img2, binding.img3, binding.img4))
 
-                        lifecycleScope.launch(Dispatchers.Main) {
-                            resumeLetterList.addAll(letters)
-                            resumeWordStaticList.addAll(wordStatic)
-                            resumeWordList.addAll(allLetters)
+        checkInternet(networkManager) {
+            setupAds()
+            setupObservers()
+            setupActions()
+            if (gameViewModel.uiState.value.answerSize == 0) {
+                gameViewModel.loadGame()
+            }
+        }
+    }
 
-                            resumeLoadDataToView()
-                            newGameManager.loadImagesToView(imageList,newGameManager.getImageListData())
+    private fun setupAds() {
+        adsManager.initRewardedAds()
+        if (!sharedPref.getNoAdsStatus()) {
+            nativeAdsManager.init(binding.nativeAdCard, binding.nativeAdView, binding.yandexBannerView)
+            nativeAdsManager.loadNativeAd(requireContext(), adsManager.yandexManager)
+        } else {
+            binding.nativeAdCard.visibility = View.GONE
+        }
+    }
+
+    private fun setupObservers() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                gameViewModel.uiState.collectLatest { state ->
+                    binding.loadingOverlay.isVisible = state.isLoading
+                    binding.level.text = getString(R.string.level_placeholder, state.level)
+                    binding.coins.text = state.coinCount.toString()
+
+                    // Rasm yuklash
+                    if (state.imageUrls.isNotEmpty()) {
+                        loadImages(state.imageUrls)
+                    }
+
+                    // UI tugmalarni yaratish (agar kerak bo'lsa)
+                    if (state.answerSize > 0 && wordList.size != state.answerSize) {
+                        createWordSlots(state.answerSize)
+                    }
+                    if (state.availableLetters.isNotEmpty() && letterList.size != state.availableLetters.size) {
+                        createLetterButtons(state.availableLetters.size)
+                    }
+
+                    // Tugmalar holatini yangilash
+                    if (wordList.size == state.wordSlots.size) {
+                        state.wordSlots.forEachIndexed { index, slot ->
+                            val btn = wordList[index]
+                            btn.text = slot.char?.toString()?.uppercase() ?: ""
+                            
+                            if (slot.char != null) {
+                                btn.setBackgroundResource(R.drawable.word_btn_selector)
+                            } else {
+                                btn.setBackgroundResource(R.drawable.word_slot_empty)
+                            }
+
+                            if (slot.isSuccess) {
+                                btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_success))
+                                btn.isClickable = false
+                            } else if (slot.isError) {
+                                btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_danger))
+                                btn.isClickable = true
+                            } else {
+                                btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+                                btn.isClickable = slot.char != null
+                            }
                         }
-                    } else {
-                        lifecycleScope.launch(Dispatchers.Main) {
-                            loadDataToView()
-                            newGameManager.loadImagesToView(imageList,newGameManager.getImageListData())
+                    }
+
+                    if (letterList.size == state.availableLetters.size) {
+                        state.availableLetters.forEachIndexed { index, letterItem ->
+                            val btn = letterList[index]
+                            btn.text = letterItem.char.toString().uppercase()
+                            btn.visibility = if (letterItem.isVisible) View.VISIBLE else View.INVISIBLE
                         }
+                    }
+
+                    if (state.isShakeError) {
+                        soundEffects.play("error")
+                        hapticFeedbackManager.vibrateError()
+                        shakeWordLayout()
+                        gameViewModel.errorAnimationFinished()
+                    }
+
+                    if (state.isWin && !winDialogShown) {
+                        winDialogShown = true
+                        soundEffects.play("success")
+                        hapticFeedbackManager.vibrateSuccess()
+                        gameViewModel.saveWinImmediately(20) // Darhol natijani saqlash
+                        val solvedWord = state.wordSlots.joinToString("") { it.char?.toString() ?: "" }
+                        showWin(solvedWord)
+                    }
+
+                    if (state.isGameFinished) {
+                        navController.navigate(R.id.action_gameFragment_to_endGameFragment)
                     }
                 }
             }
         }
-
-        adsManager.init()
-        adsManager.initRewardedAds()
-        nativeAdsManager.init(binding.nativeAdCard,binding.nativeAdView)
-        nativeAdsManager.loadNativeAd(requireContext())
-        winDialog = WinDialog(requireContext())
-
-        onFragmentBackPressed {
-            navController.navigate(R.id.action_gameFragment_to_menuFragment)
-        }
-        loadViews()
-
-        uiButtons()
     }
 
-    private fun resumeLoadDataToView() {
-        for (i in 0 until letterList.size) {
-            if (resumeLetterList[i] != 1) {
-                letterList[i].visibility = View.INVISIBLE
-                letterList[i].text = newGameManager.getLetterAtIndex(i)
+    private fun loadImages(urls: List<String>) {
+        imageList.forEachIndexed { index, view ->
+            if (index < urls.size) {
+                Glide.with(this)
+                    .load(urls[index])
+                    .centerCrop()
+                    .placeholder(R.drawable.pixora_corner_25)
+                    .error(R.drawable.pixora_corner_25)
+                    .into(view)
             } else {
-                letterList[i].visibility = View.VISIBLE
-                letterList[i].text = newGameManager.getLetterAtIndex(i)
-            }
-        }
-
-        for (i in 0 until resumeWordList.size) {
-            if (resumeWordStaticList[i] != 1) {
-                wordList[i].isClickable = false
-            }
-            wordList[i].text = resumeWordList[i]
-        }
-
-        newGameManager.loadImagesToView(imageList,newGameManager.getImageListData())
-    }
-
-    private fun loadDataToView() {
-        for (i in 0 until letterList.size) {
-            letterList[i].text = newGameManager.getLetterAtIndex(i)
-            letterList[i].isClickable = true
-            letterList[i].visibility = View.VISIBLE
-        }
-
-        binding.level.text = "Level $level"
-        binding.coins.text = coin.toString()
-
-        for (i in 0 until wordList.size) {
-            wordList[i].text = ""
-            if (i < newGameManager.getAnswerSize()) {
-                wordList[i].visibility = View.VISIBLE
-                wordList[i].isClickable = true
-            } else {
-                wordList[i].visibility = View.GONE
-                wordList[i].isClickable = true
-            }
-        }
-
-        if (newGameManager.getAnswerSize() < 5){
-            binding.con2.visibility = View.GONE
-        }else{
-            binding.con2.visibility = View.VISIBLE
-        }
-
-        newGameManager.loadImagesToView(imageList,newGameManager.getImageListData())
-    }
-
-    private fun loadViews() {
-        for (i in 0 until binding.letterLayout.childCount) {
-            letterList.add(binding.letterLayout.getChildAt(i) as AppCompatButton)
-            letterList[i].setOnClickListener {
-                letterClicked(it as AppCompatButton)
-            }
-        }
-
-        for (i in 0 until binding.imagesLayout.childCount) {
-            imageList.add(binding.imagesLayout.getChildAt(i) as AppCompatImageView)
-        }
-
-        for (i in 0 until binding.con1.childCount) {
-            wordList.add(binding.con1.getChildAt(i) as AppCompatButton)
-        }
-
-        for (i in 0 until binding.con2.childCount) {
-            wordList.add(binding.con2.getChildAt(i) as AppCompatButton)
-        }
-
-        for (i in 0 until wordList.size){
-            wordList[i].setOnClickListener {
-                wordClicked(it as AppCompatButton)
+                view.setImageResource(R.drawable.pixora_corner_25)
             }
         }
     }
 
-    private fun wordClicked(button: AppCompatButton) {
-        if (button.isClickable) {
-            for (i in 0 until letterList.size){
-                if (letterList[i].text == button.text && !letterList[i].isVisible) {
-                    letterList[i].visibility =
-                        View.VISIBLE
-                    button.text = ""
-                    break
+    private fun createWordSlots(length: Int) {
+        binding.wordLayout.removeAllViews()
+        wordList.clear()
+
+        val columns = if (length > 7) (length + 1) / 2 else length
+        val row1Count = if (length > 7) columns else length
+        val row2Count = length - row1Count
+
+        val maxButtonsInRow = maxOf(row1Count, row2Count)
+        val screenWidthPx = resources.displayMetrics.widthPixels
+        val availableWordWidthPx = screenWidthPx - dpToPx(28)
+        val marginPx = dpToPx(4)
+        val btnSizePx = (availableWordWidthPx / maxButtonsInRow) - (marginPx * 2)
+
+        val row1 = createHorizontalRow()
+        val row2 = if (row2Count > 0) createHorizontalRow() else null
+
+        for (i in 0 until length) {
+            val btn = AppCompatButton(ContextThemeWrapper(requireContext(), R.style.wordBtn), null, 0).apply {
+                layoutParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx).also {
+                    it.setMargins(marginPx, marginPx, marginPx, marginPx)
+                }
+                setBackgroundResource(R.drawable.word_slot_empty)
+                setOnClickListener { 
+                    soundEffects.play("click")
+                    hapticFeedbackManager.vibrateClick()
+                    gameViewModel.onWordSlotClicked(i) 
+                }
+            }
+            wordList.add(btn)
+            if (i < row1Count) row1.addView(btn) else row2?.addView(btn)
+        }
+
+        binding.wordLayout.addView(row1)
+        row2?.let { binding.wordLayout.addView(it) }
+    }
+
+    private fun createLetterButtons(totalLetters: Int) {
+        binding.letterLayout.removeAllViews()
+        letterList.clear()
+        
+        val perRow = (totalLetters + 1) / 2
+        val screenWidthPx = resources.displayMetrics.widthPixels
+        val availableWidthPx = screenWidthPx - dpToPx(24)
+        val keyboardWidthPx = availableWidthPx - dpToPx(62)
+        val marginPx = dpToPx(3)
+        val letterSizePx = (keyboardWidthPx / perRow) - (marginPx * 2)
+
+        val helperSizePx = letterSizePx * 1.1f
+        val helperSizeInt = helperSizePx.toInt()
+        
+        binding.btnHelp.layoutParams = LinearLayout.LayoutParams(helperSizeInt, helperSizeInt).apply {
+            bottomMargin = dpToPx(6)
+        }
+        binding.btnClearWords.layoutParams = LinearLayout.LayoutParams(helperSizeInt, helperSizeInt)
+
+        val row1 = createHorizontalRow()
+        val row2 = createHorizontalRow()
+        for (i in 0 until totalLetters) {
+            val btn = AppCompatButton(ContextThemeWrapper(requireContext(), R.style.letterBtn), null, 0).apply {
+                layoutParams = LinearLayout.LayoutParams(letterSizePx, letterSizePx).also {
+                    it.setMargins(marginPx, marginPx, marginPx, marginPx)
+                }
+                setOnClickListener { 
+                    soundEffects.play("click")
+                    hapticFeedbackManager.vibrateClick()
+                    val letterItem = gameViewModel.uiState.value.availableLetters.getOrNull(i)
+                    if (letterItem != null) {
+                        gameViewModel.onLetterClicked(letterItem.id) 
+                    }
+                }
+            }
+            letterList.add(btn)
+            if (i < perRow) row1.addView(btn) else row2.addView(btn)
+        }
+        binding.letterLayout.addView(row1)
+        binding.letterLayout.addView(row2)
+    }
+
+    private fun showFloatingText(targetView: android.view.View, text: String, colorRes: Int) {
+        val floatingText = androidx.appcompat.widget.AppCompatTextView(requireContext()).apply {
+            this.text = text
+            this.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), colorRes))
+            this.textSize = 24f
+            this.setTypeface(null, android.graphics.Typeface.BOLD)
+            layoutParams = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.WRAP_CONTENT,
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        binding.root.addView(floatingText)
+
+        targetView.post {
+            val location = IntArray(2)
+            targetView.getLocationInWindow(location)
+            val rootLocation = IntArray(2)
+            binding.root.getLocationInWindow(rootLocation)
+
+            val x = location[0] - rootLocation[0] + targetView.width / 2f - 30f // markazga to'g'rilash
+            val y = location[1] - rootLocation[1] - 50f // sal tepadan boshlash
+
+            floatingText.x = x
+            floatingText.y = y
+
+            floatingText.animate()
+                .translationYBy(-150f)
+                .alpha(0f)
+                .setDuration(1200)
+                .withEndAction {
+                    binding.root.removeView(floatingText)
+                }
+                .start()
+        }
+    }
+
+    private fun createHorizontalRow(): LinearLayout {
+        return LinearLayout(requireContext()).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            orientation = LinearLayout.HORIZONTAL
+            gravity     = Gravity.CENTER
+        }
+    }
+
+    private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
+
+    private fun shakeWordLayout() {
+        shakeView(binding.wordLayout)
+    }
+
+    private fun shakeView(view: android.view.View) {
+        view.animate().translationX(15f).setDuration(50).withEndAction {
+            view.animate().translationX(-15f).setDuration(50).withEndAction {
+                view.animate().translationX(0f).setDuration(50).start()
+            }.start()
+        }.start()
+    }
+
+    private fun showWin(solvedWord: String) {
+        val currentLevel = gameViewModel.uiState.value.level
+        if (currentLevel == 5 || currentLevel == 10 || currentLevel == 20) {
+            ReviewHelper.showReviewDialog(requireActivity())
+        }
+
+        winDialog.show(20, adsManager, solvedWord)
+        winDialog.setOnRewardAdLoad { onResult ->
+            checkInternet(networkManager) {
+                adsManager.showRewardedAds(requireActivity()) { reward, status ->
+                    onResult(status)
+                }
+            }
+            // Internet yo'q bo'lsa checkInternet o'zi NoInternetDialog ko'rsatadi,
+            // lekin onResult false bilan chaqirilmasligi sababli x2 tugmani qayta yoqamiz
+            if (!networkManager.isNetworkAvailable()) {
+                onResult(false)
+            }
+        }
+        winDialog.setOnNextListener { totalReward -> 
+            val extra = totalReward - 20
+            if (extra > 0) gameViewModel.giveExtraReward(extra)
+            gameViewModel.clearWinState()
+            loadNewLevel() 
+        }
+        winDialog.setOnBackListener { totalReward -> 
+            val extra = totalReward - 20
+            if (extra > 0) gameViewModel.giveExtraReward(extra)
+            gameViewModel.clearWinState()
+            navController.navigate(R.id.action_gameFragment_to_menuFragment) 
+        }
+    }
+
+    private fun loadNewLevel() {
+        if (view == null) return
+        winDialogShown = false
+        levelsSolvedInSession++
+
+        if (levelsSolvedInSession >= 3) {
+            levelsSolvedInSession = 0
+            adsManager.showAds(requireActivity()) {
+                // Ad yopilgandan keyin yoki xato bo'lsa darajani yuklaymiz
+                performLevelLoading()
+            }
+        } else {
+            performLevelLoading()
+        }
+    }
+
+    private fun performLevelLoading() {
+        gameViewModel.loadNextLevel { success ->
+            if (!success) {
+                if (navController.currentDestination?.id == R.id.gameFragment) {
+                    navController.navigate(R.id.action_gameFragment_to_endGameFragment)
                 }
             }
         }
     }
 
-    private fun letterClicked(button: AppCompatButton) {
-        if (button.isVisible) {
-            for (i in 0 until wordList.size) {
-                if (wordList[i].text == "" && wordList[i].isVisible) {
-                    wordList[i].text = button.text
-                    button.visibility = View.INVISIBLE
-                    break
-                }
-            }
-            if (check()) {
-                next()
-            }
+    private fun setupActions() {
+        onFragmentBackPressed { navController.navigate(R.id.action_gameFragment_to_menuFragment) }
+        binding.btnBack.setOnClickListener { navController.navigate(R.id.action_gameFragment_to_menuFragment) }
+        
+        binding.btnClearWords.setOnClickListener { 
+            soundEffects.play("click")
+            hapticFeedbackManager.vibrateClick()
+            gameViewModel.clearAllWords() 
         }
-    }
-
-    private fun next() {
-        winDialog.show(20, adsManager)
-        var rewardD = 20
-
-        winDialog.setOnRewardAdLoad { onWin ->
-            adsManager.showRewardedAds(requireActivity()) { reward, adsStatus ->
-                if (adsStatus) {
-                    rewardD = reward
-                    onWin()
-                }
-            }
-        }
-
-        winDialog.setOnNextListener {
-            coin += rewardD
-            level += 1
-            sharedPref.setCoinCount(coin)
-            sharedPref.setLevelStatus(level)
-            newGameManager.nextLvl()
-            newGameManager.nextLevel()
-            loadDataToView()
-        }
-
-        winDialog.setOnBackListener {
-            coin += rewardD
-            level += 1
-            sharedPref.setCoinCount(coin)
-            sharedPref.setLevelStatus(level)
-            navController.navigate(R.id.action_gameFragment_to_menuFragment)
-        }
-    }
-
-    private fun uiButtons() {
-        binding.btnBack.setOnClickListener {
-            navController.navigate(R.id.action_gameFragment_to_menuFragment)
-        }
-
+        
         binding.skipLevelBtn.setOnClickListener {
             skipLevelDialog.show(requireContext())
             skipLevelDialog.setOnBackYesListener {
-                adsManager.showRewardedAds(requireActivity()) { _, adsStatus ->
-                    Log.d("PIXORA_ADS", "ADS Status : $adsStatus")
-                    if (adsStatus) {
-                        newGameManager.nextLevel()
-                        loadDataToView()
-                    } else {
-                        Log.d("PIXORA_ADS", " ADS Error : ${false}")
-                        Toast.makeText(
-                            requireContext(),
-                            "Ads notShowed ! Error",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                checkInternet(networkManager) {
+                    adsManager.showRewardedAds(requireActivity()) { _, status ->
+                        if (status && isAdded && view != null) {
+                            gameViewModel.skipLevel()
+                            // Skip qilinganda ham WinDialog chiqishi kerak
+                            val correctWord = gameViewModel.getCorrectWord()
+                            showWin(correctWord)
+                        }
                     }
                 }
             }
         }
-
-        binding.btnClearWords.setOnClickListener {
-            for (i in 0 until wordList.size) {
-                if (wordList[i].isClickable) {
-                    wordList[i].text = ""
-                }
-            }
-
-            for (i in 0 until letterList.size) {
-                if (!letterList[i].isVisible) {
-                    letterList[i].visibility = View.VISIBLE
-                }
-            }
-        }
-
+        
         binding.btnHelp.setOnClickListener {
-            Toast.makeText(requireContext(), "HELP CLICKED !", Toast.LENGTH_SHORT).show()
             helpDialog.show(requireContext())
-
             helpDialog.setOnHelpTypeListener { type ->
+                var success = false
                 when (type) {
                     1 -> {
-                        for (i in 0 until wordList.size) {
-                            if (wordList[i].isClickable && wordList[i].isVisible) {
-                                wordList[i].text = newGameManager.getWordAtIndex(i)
-                                wordList[i].isClickable = false
-                            }
+                        success = gameViewModel.applyHintOneLetter()
+                        if (success) {
+                            soundEffects.play("success")
+                            hapticFeedbackManager.vibrateSuccess()
+                            showFloatingText(binding.helpUi, "-40", R.color.color_danger)
                         }
                     }
-
                     2 -> {
-                        for (i in 0 until letterList.size) {
-                            if (!newGameManager.getLetterInWord(letterList[i].text.toString())) {
-                                letterList[i].visibility = View.INVISIBLE
-                            } else {
-                                if (newGameManager.getDoubleLetterInWord(letterList[i].text.toString()) > 1) {
-                                    var doubleLetterCount =
-                                        newGameManager.getDoubleLetterInWord(letterList[i].text.toString())
-                                    for (j in 0 until letterList.size) {
-                                        if (letterList[i].text == letterList[j].text && doubleLetterCount == 0) {
-                                            letterList[j].visibility = View.INVISIBLE
-                                        } else {
-                                            doubleLetterCount -= 1
-                                        }
-                                    }
-                                }
-                            }
+                        success = gameViewModel.applyHintRemoveWrong()
+                        if (success) {
+                            soundEffects.play("success")
+                            hapticFeedbackManager.vibrateSuccess()
+                            showFloatingText(binding.helpUi, "-90", R.color.color_danger)
                         }
                     }
-
                     3 -> {
-                        next()
+                        success = gameViewModel.applyHintShowWin()
+                        if (success) {
+                            soundEffects.play("success")
+                            hapticFeedbackManager.vibrateSuccess()
+                            showFloatingText(binding.helpUi, "-180", R.color.color_danger)
+                        }
+                    }
+                    4 -> {
+                        // Do'stdan so'rash (Ulashish)
+                        success = true
+                        shareGameProgress()
                     }
                 }
+                if (!success) {
+                    soundEffects.play("error")
+                    hapticFeedbackManager.vibrateError()
+                    Toast.makeText(requireContext(), getString(R.string.insufficient_coins), Toast.LENGTH_SHORT).show()
+                    shakeView(binding.btnHelp)
+                }
             }
+        }
+
+        // Zoom image click listeners
+        binding.card1.setOnClickListener { showZoomImage(0) }
+        binding.card2.setOnClickListener { showZoomImage(1) }
+        binding.card3.setOnClickListener { showZoomImage(2) }
+        binding.card4.setOnClickListener { showZoomImage(3) }
+
+        binding.btnCloseZoom.setOnClickListener {
+            soundEffects.play("click")
+            hapticFeedbackManager.vibrateClick()
+            binding.zoomOverlay.visibility = View.GONE
         }
     }
 
-    private fun check(): Boolean {
-        var word = ""
-        for (i in 0 until wordList.size) {
-            if (wordList[i].isVisible) {
-                word += wordList[i].text
+    private fun shareGameProgress() {
+        try {
+            // Skrinshot uchun asosiy konteynerni aniqlaymiz (Rasmlar + Word Slots + Letters)
+            // Bizga klaviaturadan Help va Clear tugmalari kerak emas, ularni vaqtincha yashiramiz
+            binding.helpUi.visibility = View.INVISIBLE
+            
+            // Umumiy skrinshot olinadigan View (imagesLayout, wordLayout va letterLayout ni o'z ichiga olgan qism)
+            val shareContainer = binding.imagesLayout.parent as View 
+            
+            val bitmap = android.graphics.Bitmap.createBitmap(shareContainer.width, shareContainer.height, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            shareContainer.draw(canvas)
+
+            // Tugmalarni darhol qaytaramiz
+            binding.helpUi.visibility = View.VISIBLE
+
+            val imagePath = java.io.File(requireContext().cacheDir, "images")
+            if (!imagePath.exists()) imagePath.mkdirs()
+            
+            val newFile = java.io.File(imagePath, "shared_puzzle.png")
+            val stream = java.io.FileOutputStream(newFile)
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+            stream.flush()
+            stream.close()
+
+            val contentUri = androidx.core.content.FileProvider.getUriForFile(
+                requireContext(),
+                "${uz.kmax.pixora.BuildConfig.APPLICATION_ID}.fileprovider",
+                newFile
+            )
+
+            if (contentUri != null) {
+                val shareIntent = android.content.Intent().apply {
+                    action = android.content.Intent.ACTION_SEND
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    putExtra(android.content.Intent.EXTRA_STREAM, contentUri)
+                    putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_message, gameViewModel.uiState.value.level))
+                    type = "image/png"
+                }
+                startActivity(android.content.Intent.createChooser(shareIntent, "Ask a friend"))
             }
+        } catch (e: Exception) {
+            binding.helpUi.visibility = View.VISIBLE
+            android.util.Log.e("ShareError", "Error: ${e.message}", e)
+            Toast.makeText(requireContext(), "Error sharing", Toast.LENGTH_SHORT).show()
         }
-        Log.d("WORD_CHECK", "check: $word answer: ${newGameManager.getWordData()}")
-        return word == newGameManager.getWordData().lowercase()
+    }
+
+    private fun showZoomImage(index: Int) {
+        val urls = gameViewModel.uiState.value.imageUrls
+        val url = urls.getOrNull(index)
+        if (url.isNullOrEmpty()) return
+        
+        soundEffects.play("click")
+        Glide.with(this)
+            .load(url)
+            .into(binding.zoomImage)
+        binding.zoomOverlay.visibility = View.VISIBLE
     }
 }

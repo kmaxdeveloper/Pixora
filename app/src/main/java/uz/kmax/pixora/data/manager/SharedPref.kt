@@ -4,16 +4,17 @@ import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
 import android.os.Build
+import java.text.SimpleDateFormat
 import java.util.*
 
 class SharedPref(var context: Context) {
 
-    private var preferences: SharedPreferences
+    private var preferences: SharedPreferences = context.getSharedPreferences("PIXORA", MODE_PRIVATE)
 
-    private lateinit var editor: SharedPreferences.Editor
-
-    init {
-        preferences = context.getSharedPreferences("PIXORA", MODE_PRIVATE)
+    private inline fun edit(block: SharedPreferences.Editor.() -> Unit) {
+        val editor = preferences.edit()
+        editor.block()
+        editor.apply()
     }
 
     fun getLanguage() = preferences.getString("LANG", "uz")
@@ -23,13 +24,12 @@ class SharedPref(var context: Context) {
     }
 
     fun setLanguage(lang: String, context: Context) {
-        editor = preferences.edit()
-        editor.putString("LANG", lang)
-        editor.apply()
+        edit { putString("LANG", lang) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             updateResources(context, lang)
+        } else {
+            updateResourcesLegacy(context, lang)
         }
-        updateResourcesLegacy(context, lang)
     }
 
     private fun updateResources(context: Context, language: String): Context? {
@@ -37,10 +37,9 @@ class SharedPref(var context: Context) {
         Locale.setDefault(locale)
         val configuration = context.resources.configuration
         configuration.setLocale(locale)
-        configuration.setLayoutDirection(locale)//bu joyni uchirib kor
+        configuration.setLayoutDirection(locale)
         return context.createConfigurationContext(configuration)
     }
-
 
     private fun updateResourcesLegacy(context: Context, language: String): Context? {
         val locale = Locale(language)
@@ -53,191 +52,130 @@ class SharedPref(var context: Context) {
         return context
     }
 
-    fun setWelcomeStatus(resume: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("WELCOME_APP", resume)
-        editor.apply()
-    }
-
-    //available
-
-    fun getWelcomeStatus() = preferences.getBoolean("WELCOME_APP", true)
-
-    fun setLangStatus(lang: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("LANG_APP", lang)
-        editor.apply()
-    }
-
-    fun getLangStatus() = preferences.getBoolean("LANG_APP", true)
-
     fun setUpdateStatus(update: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("UPDATE_AVAILABLE", update)
-        editor.apply()
+        edit { putBoolean("UPDATE_AVAILABLE", update) }
     }
 
     fun getUpdateAvailable() = preferences.getBoolean("UPDATE_AVAILABLE", false)
 
-    fun setTestType(type: Int) {
-        editor = preferences.edit()
-        editor.putInt("TEST_TYPE", type)
-        editor.apply()
-    }
-
-    fun getTestType() = preferences.getInt("TEST_TYPE", 1)
-
-    fun setChooseTestType(chooseStatus: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("CHOOSE_TEST_TYPE", chooseStatus)
-        editor.apply()
-    }
-
-    fun getChooseTestType() = preferences.getBoolean("CHOOSE_TEST_TYPE", true)
-
-    fun setSnowAnimationStatus(animStatus: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("ANIMATION_STATUS", animStatus)
-        editor.apply()
-    }
-
-    fun getAnimationStatus() = preferences.getBoolean("ANIMATION_STATUS", false)
-
     fun setCoinCount(coin: Int) {
-        editor = preferences.edit()
-        editor.putInt("COIN_COUNT", coin)
-        editor.apply()
+        edit { putInt("COIN_COUNT", coin) }
     }
 
     fun getCoinCount() = preferences.getInt("COIN_COUNT", 50)
 
     fun setLevelStatus(level: Int) {
-        editor = preferences.edit()
-        editor.putInt("LEVEL_STATUS", level)
-        editor.apply()
+        edit { putInt("LEVEL_STATUS", level) }
     }
 
     fun getLevelStatus() = preferences.getInt("LEVEL_STATUS", 1)
 
+    // --- DAILY REWARD ---
+    fun setLastRewardDay(dayOfYear: Int) {
+        edit { putInt("last_reward_day", dayOfYear) }
+    }
+
+    fun getLastRewardDay() = preferences.getInt("last_reward_day", -1)
+
+    fun setDailyRewardStreak(streak: Int) {
+        edit { putInt("daily_reward_streak", streak) }
+    }
+
+    fun getDailyRewardStreak() = preferences.getInt("daily_reward_streak", 1)
+
     fun setMusicStatus(status: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("MUSIC_STATUS", status)
-        editor.apply()
+        edit { putBoolean("MUSIC_STATUS", status) }
     }
 
     fun getMusicStatus() = preferences.getBoolean("MUSIC_STATUS", true)
 
     fun setSFXStatus(status: Boolean) {
-        editor = preferences.edit()
-        editor.putBoolean("SFX_STATUS", status)
-        editor.apply()
+        edit { putBoolean("SFX_STATUS", status) }
     }
 
     fun getSFXStatus() = preferences.getBoolean("SFX_STATUS", true)
 
     fun setMusicVolume(volume: Float) {
-        editor = preferences.edit()
-        editor.putFloat("MUSIC_VOLUME", volume)
-        editor.apply()
+        edit { putFloat("MUSIC_VOLUME", volume) }
     }
 
     fun getMusicVolume() = preferences.getFloat("MUSIC_VOLUME", 100f)
 
     fun setSFXVolume(volume: Float) {
-        editor = preferences.edit()
-        editor.putFloat("SFX_VOLUME", volume)
-        editor.apply()
+        edit { putFloat("SFX_VOLUME", volume) }
     }
 
     fun getSFXVolume() = preferences.getFloat("SFX_VOLUME", 100f)
 
-    fun setUserLoginStatus(status : Boolean){
-        editor = preferences.edit()
-        editor.putBoolean("USER_LOGIN_STATUS",status)
-        editor.apply()
+    fun setUserLoginStatus(status: Boolean) {
+        edit { putBoolean("USER_LOGIN_STATUS", status) }
     }
 
-    fun getUserLoginStatus() = preferences.getBoolean("USER_LOGIN_STATUS",false)
+    fun getUserLoginStatus() = preferences.getBoolean("USER_LOGIN_STATUS", false)
 
-    fun setUserName(userName : String){
-        editor = preferences.edit()
-        editor.putString("USER_NAME",userName)
-        editor.apply()
+    fun setUserName(userName: String) {
+        edit { putString("USER_NAME", userName) }
     }
 
-    fun getUserName() = preferences.getString("USER_NAME","")
+    fun getUserName() = preferences.getString("USER_NAME", "")
 
-    fun setUserToken(token : String){
-        editor = preferences.edit()
-        editor.putString("USER_TOKEN",token)
-        editor.apply()
+    fun setUserToken(token: String) {
+        edit { putString("USER_TOKEN", token) }
     }
 
-    fun getUserToken() = preferences.getString("USER_TOKEN","")
+    fun getUserToken() = preferences.getString("USER_TOKEN", "")
 
-    fun setAllLetters(words: ArrayList<String>) {
-        editor = preferences.edit()
-
-        words.forEachIndexed { index, letter ->
-            editor.putString("WORD_${index}", letter)
-        }
-        editor.apply()
+    fun setPremiumStatus(status: Boolean) {
+        edit { putBoolean("PREMIUM_STATUS", status) }
     }
 
-    fun getAllLetters(wordSize : Int): ArrayList<String> {
-        val numbers = ArrayList<String>()
-        for (i in 0 until wordSize) {
-            numbers.add(preferences.getString("WORD_${i}", "").toString())
-        }
-        return numbers
+    fun getPremiumStatus() = preferences.getBoolean("PREMIUM_STATUS", false)
+
+    fun setNoAdsStatus(status: Boolean) {
+        edit { putBoolean("NO_ADS_STATUS", status) }
     }
 
-    fun setLetterVisibility(visibility: ArrayList<Int>){
-        editor = preferences.edit()
+    fun getNoAdsStatus() = preferences.getBoolean("NO_ADS_STATUS", false)
 
-        for (i in 0 until visibility.size){
-            editor.putInt("LETTER_${i}",visibility[i])
-        }
-        editor.apply()
+    fun setUnlockedAchievements(list: List<String>) {
+        edit { putStringSet("UNLOCKED_ACHIEVEMENTS", list.toSet()) }
     }
 
-    fun getLetterVisibility():ArrayList<Int>{
-        val visibility = ArrayList<Int>()
-        for (i in 0 until 12) {
-            if (i == 11) {
-                visibility.add(preferences.getInt("LETTER_${i}",1).toInt())
-            } else {
-                visibility.add(preferences.getInt("LETTER_${i}", 1).toInt())
+    fun getUnlockedAchievements(): List<String> {
+        return preferences.getStringSet("UNLOCKED_ACHIEVEMENTS", emptySet())?.toList() ?: emptyList()
+    }
+
+    // --- ADS LIMIT ---
+    fun getAdCountToday(): Int {
+        val lastDate = preferences.getString("last_ad_date", "")
+        val currentDate = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+        if (lastDate != currentDate) {
+            edit { 
+                putString("last_ad_date", currentDate)
+                putInt("ad_count_today", 0)
             }
+            return 0
         }
-        return visibility
+        return preferences.getInt("ad_count_today", 0)
     }
 
-    fun setWordStaticList(list : ArrayList<Int>){
-        editor = preferences.edit()
+    fun incrementAdCountToday() {
+        val currentCount = getAdCountToday()
+        edit { putInt("ad_count_today", currentCount + 1) }
+    }
 
-        for (i in 0 until list.size){
-            editor.putInt("WORD_STATIC_$i",list[i])
+    fun clearUserData() {
+        edit {
+            remove("USER_TOKEN")
+            remove("USER_NAME")
+            remove("USER_LOGIN_STATUS")
+            remove("COIN_COUNT")
+            remove("LEVEL_STATUS")
+            remove("PREMIUM_STATUS")
+            remove("NO_ADS_STATUS")
+            remove("UNLOCKED_ACHIEVEMENTS")
+            remove("last_reward_day")
+            remove("daily_reward_streak")
         }
-
-        editor.apply()
     }
-
-
-    fun getWordStaticList(wordSize : Int): ArrayList<Int>{
-        val list = ArrayList<Int>()
-        for (i in 0 until wordSize){
-            list.add(preferences.getInt("WORD_STATIC_$i",-1).toInt())
-        }
-        return list
-    }
-
-    fun setResume(resume : Boolean) {
-        editor = preferences.edit()
-
-        editor.putBoolean("RESUME_GAME",resume)
-        editor.apply()
-    }
-
-    fun getResume() = preferences.getBoolean("RESUME_GAME",false)
 }

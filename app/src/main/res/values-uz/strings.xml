@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Pixora</string>
+    <string name="company_name">Kmax Programmers</string>
+    <string name="logout">Chiqish</string>
+    <string name="achievement">Yutuqlar</string>
+
+    <!-- ProfileFragment Strings -->
+    <string name="my_profile">Mening profilim</string>
+    <string name="userName">Foydalanuvchi nomi</string>
+    <string name="userEmail">email@gmail.com</string>
+    <string name="userCoinCount">Tangalar : </string>
+    <string name="userLevelCount">Daraja : </string>
+    <string name="userStatus">Holat : </string>
+    <string name="userPremium">Premium : </string>
+    <string name="userNoAds">Reklamasiz : </string>
+    <string name="userAchievements">Yutuqlar : </string>
+    <string name="achievement_first_win">Birinchi g\'alaba</string>
+    <string name="achievement_level_10">Haskash</string>
+    <string name="achievement_level_50">Professional</string>
+    <string name="achievement_coin_500">Tanga yig\'uvchi</string>
+    <string name="achievement_no_ads">Homiymiz</string>
+    <string name="stat_value_placeholder"> %d</string>
+    <string name="status_active"> faol</string>
+    <string name="status_inactive"> faol emas</string>
+    <string name="premium_yes"> ha</string>
+    <string name="premium_no"> yo\'q</string>
+    <string name="online"> Onlayn</string>
+    <string name="userbase_value">10</string>
+    <string name="userNo"> Yo\'q</string>
+    <string name="achievement_unlocked">Bu yutuq olingan!</string>
+    <string name="achievement_locked">Bu yutuq hali olinmagan!</string>
+    <string name="logout_success">Tizimdan muvaffaqiyatli chiqildi!</string>
+
+    <!-- UserRegisterFragment Strings -->
+    <string name="google_sign_in">Google orqali kirish</string>
+    <string name="google_sign_in_text">O\'yin progressi saqlab qolish uchun Google orqali kiring\n Progress xavfsiz holatda serverda saqlanadi !.</string>
+    <string name="login_error">Kirishda xatolik yuz berdi!</string>
+
+    <!-- ShopFragment Strings -->
+    <string name="shop_title">Do\'kon</string>
+    <string name="purchase_success_100">+100 tanga qo\'shildi!</string>
+    <string name="purchase_success_500">+500 tanga qo\'shildi!</string>
+    <string name="purchase_success_1200">+1200 tanga qo\'shildi!</string>
+    <string name="purchase_success_2500">+2500 tanga qo\'shildi!</string>
+    <string name="purchase_success_6000">+6000 tanga qo\'shildi!</string>
+    <string name="purchase_success_premium">Premium faollashdi!</string>
+
+    <!-- Logout Dialog Strings -->
+    <string name="logout_title">🚪 Chiqish</string>
+    <string name="logout_message">Haqiqatan ham akkauntdan chiqmoqchimisiz? Barcha saqlanmagan ma\'lumotlar yo\'qolishi mumkin.</string>
+    <string name="logout_confirm">Ha, chiqaman</string>
+    <string name="logout_cancel">Yo\'q, qolaman</string>
+
+    <!-- Exit Dialog Strings -->
+    <string name="exit_title">O\'yindan chiqish</string>
+    <string name="exit_message">Haqiqatan ham o\'yinni tark etmoqchimisiz?</string>
+    <string name="exit_confirm">Ha, chiqish</string>
+    <string name="exit_cancel">Yo\'q, qolish</string>
+
+    <!-- Reset Dialog Strings -->
+    <string name="reset_title">Progressni nollash</string>
+    <string name="reset_message">Haqiqatan ham barcha o\'yin progressini o\'chirib yubormoqchimisiz? Bu amalni ortga qaytarib bo\'lmaydi!</string>
+    <string name="reset_confirm">Ha, nollash</string>
+    <string name="reset_cancel">Yo\'q, qolish</string>
+
+    <!-- Help Dialog Strings -->
+    <string name="help_title">Yordam kerakmi?</string>
+    <string name="help_message">O\'yinda davom etish uchun birini tanlang:</string>
+    <string name="hint_letter">Bitta harfni ochish</string>
+    <string name="hint_remove">Noto\'g\'rilarni o\'chirish</string>
+    <string name="hint_solve">Javobni ko\'rsatish</string>
+    <string name="hint_share">Do\'stdan so\'rash</string>
+    <string name="free">TEKIN</string>
+    <string name="close">Yopish</string>
+
+    <!-- Common Game Messages -->
+    <string name="insufficient_coins">Tanga yetarli emas!</string>
+    <string name="load_error">Ma\'lumot yuklashda xatolik!</string>
+    <string name="internet_error_title">Internet ulanishi yo\'q!</string>
+    <string name="internet_error_msg">Ilova ishlashi uchun internet talab qilinadi.\nUlanish tiklanishi kutilmoqda&#8230;</string>
+    <string name="retry">Qaytadan urinish</string>
+    <string name="level_placeholder">Daraja %d</string>
+    <string name="max_level">MAX LEVEL</string>
+    <string name="share_message">Pixora o\'yinida ushbu so\'zni topishga yordam ber! Bu %d-daraja. Yuklab olish: https://play.google.com/store/apps/details?id=uz.kmax.pixora</string>
+
+    <!-- End Game Strings -->
+    <string name="congratulations">Tabriklaymiz!</string>
+    <string name="end_game_message">Siz barcha mavjud darajalarni muvaffaqiyatli yakunladingiz. Yangi darajalar tez orada qo\'shiladi!</string>
+    <string name="back_to_menu">Menyuga qaytish</string>
+    <!-- Kunlik mukofot matnlari -->
+    <string name="daily_reward_title">Kunlik Bonus!</string>
+    <string name="daily_reward_desc">Har kuni kiring va kattaroq mukofotlarga ega bo\'ling!</string>
+    <string name="reward_already_claimed">Bugungi mukofot olingan</string>
+    <string name="tap_to_claim">Olish tugmasini bosing!</string>
+    <string name="bonus_available_tomorrow">Bu bonus ertaga ochiladi</string>
+    <string name="bonus_in_n_days">Bu bonusga yana %d kun bor</string>
+    <string name="claim_n_coins">Olish (+%d Tanga)</string>
+    <string name="next_bonus_timer">Keyingi bonusgacha: %02d:%02d:%02d</string>
+    <string name="bonus_ready">Bonus tayyor!</string>
+    <string name="day_n_placeholder">%d-kun</string>
+
+    <!-- Do'kon tavsiflari -->
+    <string name="shop_desc_100">Ushbu paketni sotib olsangiz, hisobingizga 100 tanga qo\'shiladi.</string>
+    <string name="shop_desc_500">Ushbu paketni sotib olsangiz, hisobingizga 500 tanga va %d bonus tangalar qo\'shiladi.</string>
+    <string name="shop_desc_1200">Ushbu paketni sotib olsangiz, hisobingizga 1200 tanga va %d bonus tangalar qo\'shiladi.</string>
+    <string name="shop_desc_2500">Ushbu paketni sotib olsangiz, hisobingizga 2500 tanga va %d bonus tangalar qo\'shiladi.</string>
+    <string name="shop_desc_6000">Ushbu paketni sotib olsangiz, hisobingizga 6000 tanga va %d bonus tangalar qo\'shiladi.</string>
+    <string name="shop_desc_no_ads">No-Ads versiyasi barcha majburiy reklamalarni (Banner va Interstitial) butunlay olib tashlaydi va sizga %d bonus tangalarni taqdim etadi. Reward (mukofotli) reklamalar esa o\'z o\'rnida qoladi.</string>
+    <string name="shop_desc_not_found">Ushbu mahsulot haqida ma\'lumot mavjud emas.</string>
+
+    <!-- G'alaba oynasi -->
+    <string name="win_title">SIZ YUTDINGIZ!</string>
+    <string name="double_coins">x2 tanga (Reklama)</string>
+    <string name="next_level">Keyingi bosqich</string>
+    <string name="back">Ortga qaytish</string>
+
+    <!-- Level o'tkazish -->
+    <string name="skip_level_msg">Levelni o\'tkazib yuborish uchun reklamani ko\'ring</string>
+    <string name="watch_ad">Reklama Ko\'rish</string>
+
+    <!-- Sozlamalar -->
+    <string name="settings_title">Sozlamalar</string>
+    <string name="music_title">Fon musiqasi</string>
+    <string name="sfx_title">Ovoz effektlari</string>
+    <string name="privacy_policy_title">Maxfiylik siyosati</string>
+    <string name="reset_progress_btn">O\'yin progressini nollash</string>
+    <string name="progress_reset_success">O\'yin progressi tiklandi!</string>
+
+    <string name="language_title">Tilni tanlang</string>
+    <string name="language_uzbek">O\'zbek</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="purchase_failed">Xarid amalga oshmadi (Kod: %d)</string>
+    <string name="update_downloaded">Yangilanish yuklab olindi. O\'rnatish boshlanmoqda&#8230;</string>
+
+    <string name="bonus_label">+%d BONUS</string>
+    <string name="ad_label">Reklama</string>
+    <string name="ad_go">O\'TISH</string>
+
+    <!-- Guest Purchase Warning -->
+    <string name="guest_warning_title">Profilsiz xarid qilish</string>
+    <string name="guest_warning_message">Siz tizimga kirmagansiz. Profilsiz xarid qilsangiz, ilova o\'chirilsa yoki qurilma o\'zgarsa, sotib olingan narsalarni (masalan, tangalarni) qayta tiklab bo\'lmaydi. Avval profilga kirishni xohlaysizmi?</string>
+    <string name="guest_continue">Profilsiz davom etish</string>
+    <string name="guest_login">Tizimga kirish</string>
+
+    <!-- Progress Conflict Dialog -->
+    <string name="conflict_title">Progresslar to\'qnashuvi</string>
+    <string name="conflict_message">Sizning akkuntingizda avvalgi natijalar topildi. Qaysi birini saqlab qolishni xohlaysiz? (Reklamasiz rejim va Premium avtomatik birlashtiriladi).</string>
+    <string name="conflict_local_choice">Telefondagi natija\n(Daraja %1$d, Tangalar %2$d)</string>
+    <string name="conflict_cloud_choice">Serverdagi natija\n(Daraja %1$d, Tangalar %2$d)</string>
+    <string name="local_label">TELEFONDA</string>
+    <string name="cloud_label">SERVERDA</string>
+    <string name="keep_label">SAQLASH</string>
+    <string name="restore_label">TIKLASH</string>
+    <string name="merge_note">* Reklamasiz rejim va Premium avtomatik birlashtiriladi.</string>
+</resources>

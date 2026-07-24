@@ -1,8 +1,8 @@
 package uz.kmax.pixora.domain.shop
 
-class ShopData(
+data class ShopData(
     var itemName : String = "",
-    var itemPrice : Double = 0.0,
+    var itemPrice : String = "",
     var itemDiscount : Int = 0,
     var itemNewOld : Int = 0,
     var itemVisibility : Int = 0,

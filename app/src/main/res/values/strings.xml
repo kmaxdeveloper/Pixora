@@ -2,5 +2,155 @@
     <string name="app_name">Pixora</string>
     <string name="company_name">Kmax Programmers</string>
     <string name="logout">Logout</string>
-    <string name="achievement">Achievement</string>
+    <string name="achievement">Achievements</string>
+
+    <!-- ProfileFragment Strings -->
+    <string name="my_profile">My Profile</string>
+    <string name="userName">Username</string>
+    <string name="userEmail">email@gmail.com</string>
+    <string name="userCoinCount">Coins : </string>
+    <string name="userLevelCount">Level : </string>
+    <string name="userStatus">Status : </string>
+    <string name="userPremium">Premium : </string>
+    <string name="userNoAds">No-Ads : </string>
+    <string name="userAchievements">Achievements : </string>
+    <string name="achievement_first_win">First Win</string>
+    <string name="achievement_level_10">Amateur</string>
+    <string name="achievement_level_50">Professional</string>
+    <string name="achievement_coin_500">Coin Collector</string>
+    <string name="achievement_no_ads">Our Sponsor</string>
+    <string name="stat_value_placeholder"> %d</string>
+    <string name="status_active"> active</string>
+    <string name="status_inactive"> inactive</string>
+    <string name="premium_yes"> yes</string>
+    <string name="premium_no"> no</string>
+    <string name="online"> Online</string>
+    <string name="userbase_value">10</string>
+    <string name="userNo"> No</string>
+    <string name="achievement_unlocked">This achievement is unlocked!</string>
+    <string name="achievement_locked">This achievement is still locked!</string>
+    <string name="logout_success">Successfully logged out!</string>
+
+    <!-- UserRegisterFragment Strings -->
+    <string name="google_sign_in">Sign in with Google</string>
+    <string name="google_sign_in_text">Sign in with Google to save your game progress.\nProgress is securely stored on the server!</string>
+    <string name="login_error">An error occurred during login!</string>
+
+    <!-- ShopFragment Strings -->
+    <string name="shop_title">Shop</string>
+    <string name="purchase_success_100">+100 coins added!</string>
+    <string name="purchase_success_500">+500 coins added!</string>
+    <string name="purchase_success_1200">+1200 coins added!</string>
+    <string name="purchase_success_2500">+2500 coins added!</string>
+    <string name="purchase_success_6000">+6000 coins added!</string>
+    <string name="purchase_success_premium">Premium activated!</string>
+
+    <!-- Logout Dialog Strings -->
+    <string name="logout_title">🚪 Logout</string>
+    <string name="logout_message">Are you sure you want to log out? All unsaved data may be lost.</string>
+    <string name="logout_confirm">Yes, Logout</string>
+    <string name="logout_cancel">No, Stay</string>
+
+    <!-- Exit Dialog Strings -->
+    <string name="exit_title">Exit Game</string>
+    <string name="exit_message">Are you sure you want to exit the game?</string>
+    <string name="exit_confirm">Yes, Exit</string>
+    <string name="exit_cancel">No, Stay</string>
+
+    <!-- Reset Dialog Strings -->
+    <string name="reset_title">Reset Progress</string>
+    <string name="reset_message">Are you sure you want to delete all game progress? This action cannot be undone!</string>
+    <string name="reset_confirm">Yes, Reset</string>
+    <string name="reset_cancel">No, Stay</string>
+
+    <!-- Help Dialog Strings -->
+    <string name="help_title">Need Help?</string>
+    <string name="help_message">Choose one to continue the game:</string>
+    <string name="hint_letter">Reveal a letter</string>
+    <string name="hint_remove">Remove wrong letters</string>
+    <string name="hint_solve">Show answer</string>
+    <string name="hint_share">Ask a friend</string>
+    <string name="free">FREE</string>
+    <string name="close">Close</string>
+
+    <!-- Common Game Messages -->
+    <string name="insufficient_coins">Not enough coins!</string>
+    <string name="load_error">Error loading data!</string>
+    <string name="internet_error_title">No Internet Connection!</string>
+    <string name="internet_error_msg">Internet is required for the app to work.\nWaiting for connection…</string>
+    <string name="retry">Retry</string>
+    <string name="level_placeholder">Level %d</string>
+    <string name="max_level">MAX LEVEL</string>
+    <string name="share_message">Help me find this word in Pixora! It\'s level %d. Download here: https://play.google.com/store/apps/details?id=uz.kmax.pixora</string>
+
+    <!-- End Game Strings -->
+    <string name="congratulations">Congratulations!</string>
+    <string name="end_game_message">You have successfully completed all available levels. New levels will be added soon!</string>
+    <string name="back_to_menu">Back to Menu</string>
+    <!-- Daily Reward Strings -->
+    <string name="daily_reward_title">Daily Bonus!</string>
+    <string name="daily_reward_desc">Check in daily to get bigger rewards!</string>
+    <string name="reward_already_claimed">Reward already claimed for today</string>
+    <string name="tap_to_claim">Tap to claim!</string>
+    <string name="bonus_available_tomorrow">This bonus will open tomorrow</string>
+    <string name="bonus_in_n_days">This bonus will be available in %d days</string>
+    <string name="claim_n_coins">Claim (+%d Coins)</string>
+    <string name="next_bonus_timer">Next bonus in: %02d:%02d:%02d</string>
+    <string name="bonus_ready">Bonus ready!</string>
+    <string name="day_n_placeholder">Day %d</string>
+
+    <!-- Shop Descriptions -->
+    <string name="shop_desc_100">By purchasing this package, 100 coins will be added to your account.</string>
+    <string name="shop_desc_500">By purchasing this package, 500 coins and %d bonus coins will be added to your account.</string>
+    <string name="shop_desc_1200">By purchasing this package, 1200 coins and %d bonus coins will be added to your account.</string>
+    <string name="shop_desc_2500">By purchasing this package, 2500 coins and %d bonus coins will be added to your account.</string>
+    <string name="shop_desc_6000">By purchasing this package, 6000 coins and %d bonus coins will be added to your account.</string>
+    <string name="shop_desc_no_ads">The No-Ads version completely removes all mandatory ads (Banner and Interstitial) and gives you %d bonus coins. Reward ads will still be available.</string>
+    <string name="shop_desc_not_found">Information about this product is not available.</string>
+
+    <!-- Win Dialog -->
+    <string name="win_title">YOU WIN!</string>
+    <string name="double_coins">x2 coins (Ad)</string>
+    <string name="next_level">Next Level</string>
+    <string name="back">Back</string>
+
+    <!-- Skip Level Dialog -->
+    <string name="skip_level_msg">Watch an ad to skip this level</string>
+    <string name="watch_ad">Watch Ad</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="music_title">Background Music</string>
+    <string name="sfx_title">Sound Effects</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="reset_progress_btn">Reset Game Progress</string>
+    <string name="progress_reset_success">Game progress has been reset!</string>
+    
+    <string name="language_title">Language / Til</string>
+    <string name="language_uzbek">O\'zbek</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="purchase_failed">Purchase failed (Code: %d)</string>
+    <string name="update_downloaded">Update downloaded. Installing&#8230;</string>
+
+    <string name="bonus_label">+%d BONUS</string>
+    <string name="ad_label">Ad</string>
+    <string name="ad_go">GO</string>
+
+    <!-- Guest Purchase Warning -->
+    <string name="guest_warning_title">Guest Purchase Warning</string>
+    <string name="guest_warning_message">You are not logged in. If you purchase as a guest, your items (like coins) cannot be recovered if you uninstall the app or change your device. Would you like to sign in first?</string>
+    <string name="guest_continue">Continue as Guest</string>
+    <string name="guest_login">Sign In Now</string>
+
+    <!-- Progress Conflict Dialog -->
+    <string name="conflict_title">Progress Conflict</string>
+    <string name="conflict_message">We found an existing progress in your account. Which one would you like to keep? (No-Ads and Premium will be combined automatically).</string>
+    <string name="conflict_local_choice">Keep Phone Progress\n(Level %1$d, Coins %2$d)</string>
+    <string name="conflict_cloud_choice">Restore Cloud Progress\n(Level %1$d, Coins %2$d)</string>
+    <string name="local_label">LOCAL</string>
+    <string name="cloud_label">CLOUD</string>
+    <string name="keep_label">KEEP</string>
+    <string name="restore_label">RESTORE</string>
+    <string name="merge_note">* No-Ads and Premium items will be merged automatically.</string>
 </resources>

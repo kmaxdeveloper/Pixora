@@ -3,286 +3,146 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E3F2FD">
+    android:background="@color/bg_color">
 
-    <!-- TOP BAR -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- ======== ACTION BAR ======== -->
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="#BBDEFB"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_width="0dp"
+        android:layout_height="?android:actionBarSize"
+        android:layout_marginTop="8dp"
+        android:layout_marginHorizontal="12dp"
+        android:background="@drawable/action_bar_style"
+        android:gravity="center_vertical"
+        android:elevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="16dp"
-            android:src="@drawable/image_back"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:padding="10dp"
+            android:src="@drawable/image_back" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/fredoka_700"
+            android:gravity="center"
             android:text="@string/my_profile"
-            android:textColor="#0D47A1"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:textColor="@color/text_primary"
+            android:textSize="22sp" />
+            
+        <View android:layout_width="45dp" android:layout_height="45dp" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- PROFILE IMAGE -->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/imgProfile"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:layout_marginTop="24dp"
-        android:background="@drawable/circle_bg"
-        android:padding="4dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/image_profile"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topBar" />
-
-    <!-- USERNAME -->
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/userName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/userName"
-        android:textColor="#0D47A1"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imgProfile" />
-
-    <!-- EMAIL -->
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/userEmail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/userEmail"
-        android:textColor="#1565C0"
-        android:textSize="15sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/userName" />
-
-    <!-- MAIN SCROLL -->
     <ScrollView
-        android:id="@+id/mainScroll"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/btnLogout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/userEmail">
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toTopOf="@id/btnLogout">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:gravity="center_horizontal">
 
-            <!-- INFO CARD -->
+            <!-- PROFILE IMAGE -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgProfile"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/circle_bg"
+                android:padding="4dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/image_profile" />
+
+            <!-- USERNAME & EMAIL -->
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/userName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/userName"
+                android:fontFamily="@font/fredoka_700"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/userEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/userEmail"
+                android:fontFamily="@font/fredoka_500"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp" />
+
+            <!-- STATS CARD -->
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/infoCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/action_bar_style"
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Coins -->
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                <include layout="@layout/item_profile_stat" android:id="@+id/statCoin" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/button_stroke" android:layout_marginVertical="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="4dp"
-                        app:srcCompat="@drawable/image_leaf_coin" />
+                <include layout="@layout/item_profile_stat" android:id="@+id/statLevel" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/button_stroke" android:layout_marginVertical="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userCoinCount"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
+                <include layout="@layout/item_profile_stat" android:id="@+id/statStatus" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/button_stroke" android:layout_marginVertical="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/userCoin"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userbase_value"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
+                <include layout="@layout/item_profile_stat" android:id="@+id/statPremium" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/button_stroke" android:layout_marginVertical="8dp"/>
 
-                <!-- Level -->
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                <include layout="@layout/item_profile_stat" android:id="@+id/statNoAds" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/button_stroke" android:layout_marginVertical="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="4dp"
-                        app:srcCompat="@drawable/image_level" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userLevelCount"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/userLevel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userbase_value"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-                <!-- Status -->
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="4dp"
-                        app:srcCompat="@drawable/image_green_point" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userStatus"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/userStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/online"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-                <!-- Premium -->
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="4dp"
-                        app:srcCompat="@drawable/image_premium" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userPremium"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/userPremium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userNo"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="4dp"
-                        app:srcCompat="@drawable/image_achievements" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userAchievements"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/userAchievements"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/userbase_value"
-                        android:textColor="#0D47A1"
-                        android:textSize="18sp" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
+                <include layout="@layout/item_profile_stat" android:id="@+id/statAchievements" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <!-- ACHIEVEMENTS GRID -->
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:text="Achievements"
-                android:textColor="#0D47A1"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="24dp"
+                android:text="@string/achievement"
+                android:fontFamily="@font/fredoka_700"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycleView"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:clipToPadding="false"
-                android:scrollbars="vertical" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false" />
+
         </LinearLayout>
     </ScrollView>
 
     <!-- LOGOUT -->
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnLogout"
-        android:layout_width="0dp"
-        android:layout_height="52dp"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
         android:layout_margin="16dp"
-        android:backgroundTint="#1976D2"
+        android:background="@drawable/rounded"
+        android:backgroundTint="@color/color_danger"
         android:text="@string/logout"
         android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:fontFamily="@font/fredoka_700"
+        android:textColor="@color/white"
+        android:textSize="18sp"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

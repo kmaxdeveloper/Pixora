@@ -1,19 +1,17 @@
 package uz.kmax.pixora.presentation.fragment.tools
 
-import androidx.activity.viewModels
-import androidx.fragment.app.activityViewModels
+import android.widget.Toast
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.serialization.builtins.ShortArraySerializer
 import uz.kmax.base.extension.onFragmentBackPressed
 import uz.kmax.base.fragment.BaseFragmentNV
 import uz.kmax.pixora.R
+import uz.kmax.pixora.data.firebase.FirebaseManager
 import uz.kmax.pixora.data.manager.MusicPlayer
 import uz.kmax.pixora.data.manager.SharedPref
 import uz.kmax.pixora.data.manager.SoundEffects
 import uz.kmax.pixora.databinding.FragmentSettingsBinding
-import uz.kmax.pixora.presentation.viewmodel.SoundViewModel
+import uz.kmax.pixora.presentation.dialog.ResetProgressDialog
 import javax.inject.Inject
-import kotlin.getValue
 
 @AndroidEntryPoint
 class SettingsFragment : BaseFragmentNV<FragmentSettingsBinding>(FragmentSettingsBinding::inflate) {
@@ -21,54 +19,118 @@ class SettingsFragment : BaseFragmentNV<FragmentSettingsBinding>(FragmentSetting
     @Inject lateinit var musicPlayer: MusicPlayer
     @Inject lateinit var soundEffects: SoundEffects
     @Inject lateinit var sharedPref: SharedPref
-    private val controlSoundViewModel: SoundViewModel by activityViewModels()
+    @Inject lateinit var firebaseManager: FirebaseManager
+
+    private val resetDialog by lazy { ResetProgressDialog() }
 
     override fun onViewCreated() {
-        setupMusicControls()
-        setupSfxControls()
+        setupUI()
+        setupListeners()
+
+        binding.btnBack.setOnClickListener {
+            soundEffects.play("click")
+            navController.navigate(R.id.action_settingsFragment_to_menuFragment)
+        }
 
         onFragmentBackPressed {
             soundEffects.play("click")
             navController.navigate(R.id.action_settingsFragment_to_menuFragment)
         }
-
-        binding.btnReset.setOnClickListener {
-            soundEffects.play("click")
-            navController.navigate(R.id.action_settingsFragment_to_menuFragment)
-        }
     }
 
-    private fun setupMusicControls() {
+    private fun setupUI() {
         binding.switchMusic.isChecked = sharedPref.getMusicStatus()
-        //binding.musicSeek.progress = sharedPref.getMusicVolume().toInt()
-
-
-        binding.switchMusic.setOnCheckedChangeListener { _, isOn ->
-            sharedPref.setMusicStatus(isOn)
-            controlSoundViewModel.isPlaying.value = isOn
-            if (isOn) musicPlayer.start() else musicPlayer.pause()
-        }
-
-
-//        binding.musicSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-//            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
-//                val vol = progress / 100f
-//                musicPlayer.setVolume(vol)
-//                sharedPref.setMusicVolume(progress.toFloat())
-//                controlSoundViewModel.musicSeek.value = vol.toInt()
-//            }
-//            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
-//            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
-//        })
-    }
-
-
-    private fun setupSfxControls() {
         binding.switchSfx.isChecked = sharedPref.getSFXStatus()
 
-        binding.switchSfx.setOnCheckedChangeListener { _, isOn ->
-            controlSoundViewModel.isSFXPlaying.value = isOn
-            sharedPref.setSFXStatus(isOn)
+        val currentLang = sharedPref.getLanguage()
+        binding.tvCurrentLanguage.text = when(currentLang) {
+            "uz" -> getString(R.string.language_uzbek)
+            "ru" -> getString(R.string.language_russian)
+            else -> getString(R.string.language_english)
         }
+    }
+
+    private fun setupListeners() {
+        // Musiqa on/off
+        binding.switchMusic.setOnCheckedChangeListener { _, isOn ->
+            sharedPref.setMusicStatus(isOn)
+            musicPlayer.refreshSettings() // Biz yaratgan "aqlli" metod
+            soundEffects.play("click")
+        }
+
+        // SFX on/off
+        binding.switchSfx.setOnCheckedChangeListener { _, isOn ->
+            sharedPref.setSFXStatus(isOn)
+            soundEffects.play("click")
+        }
+
+        // Reset Game (Progressni o'chirish)
+        binding.btnReset.setOnClickListener {
+            soundEffects.play("click")
+            resetDialog.show(requireContext())
+            resetDialog.setOnConfirmListener {
+                resetGameProgress()
+            }
+        }
+
+        // Language Selection
+        binding.cardLanguage.setOnClickListener {
+            soundEffects.play("click")
+            showLanguageDialog()
+        }
+
+        // Privacy Policy
+        binding.cardPrivacy.setOnClickListener {
+            soundEffects.play("click")
+            openPrivacyPolicy()
+        }
+    }
+
+    private fun openPrivacyPolicy() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
+        intent.data = android.net.Uri.parse("https://kmaxdeveloper.github.io/pixora-privacy-policy") // Bu yerga haqiqiy havola qo'yiladi
+        startActivity(intent)
+    }
+
+    private fun showLanguageDialog() {
+        val languages = arrayOf(
+            getString(R.string.language_uzbek), 
+            getString(R.string.language_english), 
+            getString(R.string.language_russian)
+        )
+        val codes = arrayOf("uz", "en", "ru")
+        
+        val currentLang = sharedPref.getLanguage()
+        val checkedItem = codes.indexOf(currentLang).takeIf { it != -1 } ?: 1
+
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.language_title))
+            .setSingleChoiceItems(languages, checkedItem) { dialog, which ->
+                val selectedCode = codes[which]
+                if (selectedCode != currentLang) {
+                    sharedPref.setLanguage(selectedCode, requireContext())
+                    requireActivity().recreate() 
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(getString(R.string.close)) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun resetGameProgress() {
+        val userId = sharedPref.getUserToken() ?: ""
+        
+        sharedPref.setLevelStatus(1)
+        sharedPref.setCoinCount(50)
+        
+        if (userId.isNotEmpty()) {
+            firebaseManager.writeData("Users/$userId/coins", 50) { _, _ -> }
+            firebaseManager.writeData("Users/$userId/userLevel", 1) { _, _ -> }
+        }
+
+        Toast.makeText(requireContext(), getString(R.string.progress_reset_success), Toast.LENGTH_SHORT).show()
+        navController.navigate(R.id.action_settingsFragment_to_menuFragment)
     }
 }

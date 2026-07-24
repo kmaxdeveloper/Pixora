@@ -1,0 +1,104 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- 1. ORQADAGI KO'K PLITKA (AD KANVASI) -->
+    <!-- Burchaklari silliq yumaloqlangan va qalin to'q konturli -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round"
+        android:pathData="M 45,70 L 155,70 Q 165,70 165,80 L 165,130 Q 165,140 155,140 L 45,140 Q 35,140 35,130 L 35,80 Q 35,70 45,70 Z">
+        <aapt:attr name="android:fillColor">
+            <!-- Rasmdagidek tepadan pastga yumshoq ko'k gradient -->
+            <gradient
+                android:startX="100"
+                android:startY="70"
+                android:endX="100"
+                android:endY="140"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#4CB6FF"/>
+                <item android:offset="1.0" android:color="#1D8CE0"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 2. "A" HARFI (O'YIN USLUBIDAGI MULTIK FILTRLI) -->
+    <!-- Tashqi qalin kontur -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 58,125 L 72,85 L 86,125 M 63,113 L 81,113"/>
+    <!-- Ichidagi toza oq harf -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 58,125 L 72,85 L 86,125 M 63,113 L 81,113"/>
+
+    <!-- 3. "D" HARFI -->
+    <!-- Tashqi qalin kontur -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 112,85 L 127,85 Q 144,85 144,105 L 144,105 Q 144,125 127,125 L 112,125 Z"/>
+    <!-- Ichidagi toza oq harf -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 112,85 L 127,85 Q 144,85 144,105 L 144,105 Q 144,125 127,125 L 112,125 Z"/>
+
+    <!-- 4. QIZIL TAQIQLASH AYLANASI (STOP) -->
+    <!-- Eng orqadagi qalin qora soya/kontur (3D effekt beradi) -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="19"
+        android:pathData="M 100, 105 m -52, 0 a 52,52 0 1,0 104,0 a 52,52 0 1,0 -104,0" />
+    <!-- Ustidagi qizil gradientli asos -->
+    <path
+        android:strokeWidth="11"
+        android:pathData="M 100, 105 m -52, 0 a 52,52 0 1,0 104,0 a 52,52 0 1,0 -104,0">
+        <aapt:attr name="android:strokeColor">
+            <!-- Qizil aylanaga hajm beruvchi gradient -->
+            <gradient
+                android:startX="100"
+                android:startY="50"
+                android:endX="100"
+                android:endY="160"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF5A5A"/>
+                <item android:offset="1.0" android:color="#C62828"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Ichki nozik qora chegara chizig'i -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="2"
+        android:pathData="M 100, 105 m -46, 0 a 46,46 0 1,0 92,0 a 46,46 0 1,0 -92,0" />
+
+    <!-- 5. QIZIL DIAGONAL TAQIQLASH CHIZIG'I -->
+    <!-- Orqasidagi qalin qora soya konturi -->
+    <path
+        android:strokeColor="#1E222A"
+        android:strokeWidth="19"
+        android:strokeLineCap="round"
+        android:pathData="M 64,69 L 136,141"/>
+    <!-- Ustidagi qizil chiziq -->
+    <path
+        android:strokeColor="#E53935"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:pathData="M 64,69 L 136,141"/>
+
+</vector>

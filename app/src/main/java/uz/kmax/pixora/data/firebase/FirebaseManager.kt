@@ -34,8 +34,8 @@ class FirebaseManager() {
     }
 
     // Real vaqtda ma'lumot qabul qilish //
-    fun <T> observeList(path: String, clazz: Class<T>, onDataChange: (ArrayList<T>?) -> Unit) {
-        database.child(path).addValueEventListener(object : ValueEventListener {
+    fun <T> observeList(path: String, clazz: Class<T>, onDataChange: (ArrayList<T>?) -> Unit): ValueEventListener {
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val list = kotlin.collections.ArrayList<T>()
                 for (child in snapshot.children) {
@@ -50,11 +50,13 @@ class FirebaseManager() {
             override fun onCancelled(error: DatabaseError) {
                 onDataChange(null)
             }
-        })
+        }
+        database.child(path).addValueEventListener(listener)
+        return listener
     }
 
-    fun observeListVisibly(path: String, onDataChange: (Boolean) -> Unit) {
-        database.child(path).addValueEventListener(object : ValueEventListener {
+    fun observeListVisibly(path: String, onDataChange: (Boolean) -> Unit): ValueEventListener {
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val count = snapshot.children.count()
                 if (count > 0){
@@ -67,11 +69,13 @@ class FirebaseManager() {
             override fun onCancelled(error: DatabaseError) {
                 onDataChange(false)
             }
-        })
+        }
+        database.child(path).addValueEventListener(listener)
+        return listener
     }
 
-    fun getChildCount(path: String,onDataChange: (count : Long) -> Unit) {
-        database.child(path).addValueEventListener(object : ValueEventListener {
+    fun getChildCount(path: String, onDataChange: (count : Long) -> Unit): ValueEventListener {
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 onDataChange(snapshot.childrenCount)
             }
@@ -79,7 +83,13 @@ class FirebaseManager() {
             override fun onCancelled(error: DatabaseError) {
                 onDataChange(0)
             }
-        })
+        }
+        database.child(path).addValueEventListener(listener)
+        return listener
+    }
+
+    fun removeListener(path: String, listener: ValueEventListener) {
+        database.child(path).removeEventListener(listener)
     }
 
     fun checkUser(path : String, onDataChange: (Int, Boolean) -> Unit){
@@ -107,17 +117,25 @@ class FirebaseManager() {
     }
 
     fun getLevels(startLevel: Int, count: Int, onResult: (List<LevelData>) -> Unit) {
-        database.child("Level").orderByKey()
-            .startAt("Level$startLevel")
+        database.child("Level").orderByChild("level")
+            .startAt(startLevel.toDouble())
             .limitToFirst(count)
             .addListenerForSingleValueEvent(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     val levelList = mutableListOf<LevelData>()
-
                     for (levelSnapshot in snapshot.children) {
                         val levelData = levelSnapshot.getValue(LevelData::class.java)
-                        levelData?.let { levelList.add(it) }
+                        if (levelData != null) {
+                            // Agar bazada level maydoni bo'lmasa, key dan olishga harakat qilamiz
+                            if (levelData.level == 0) {
+                                val keyLevel = levelSnapshot.key?.replace("Level", "")?.toIntOrNull()
+                                if (keyLevel != null) levelData.level = keyLevel
+                            }
+                            levelList.add(levelData)
+                        }
                     }
+                    // Darajalar raqami bo'yicha tartiblanganligiga ishonch hosil qilamiz
+                    levelList.sortBy { it.level }
                     onResult(levelList)
                 }
 
@@ -126,5 +144,34 @@ class FirebaseManager() {
                     onResult(emptyList())
                 }
             })
+    }
+
+    fun addCoinsTransaction(userId: String, amount: Int, onComplete: (Boolean, Long?) -> Unit) {
+        val coinsRef = database.child("Users").child(userId).child("coins")
+        coinsRef.runTransaction(object : Transaction.Handler {
+            override fun doTransaction(currentData: MutableData): Transaction.Result {
+                val value = currentData.value
+                val currentCoins = when (value) {
+                    is Long -> value
+                    is Int -> value.toLong()
+                    is Number -> value.toLong()
+                    else -> 0L
+                }
+                currentData.value = currentCoins + amount
+                return Transaction.success(currentData)
+            }
+
+            override fun onComplete(
+                error: DatabaseError?,
+                committed: Boolean,
+                currentData: DataSnapshot?
+            ) {
+                if (error != null) {
+                    onComplete(false, null)
+                } else {
+                    onComplete(committed, currentData?.getValue(Long::class.java))
+                }
+            }
+        })
     }
 }

@@ -23,17 +23,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="16dp"
         android:text="@string/app_name"
-        app:fontFamily="@font/fredoka_500"
+        app:fontFamily="@font/fredoka_700"
         android:textSize="48sp"
-        android:textColor="@color/black"/>
+        android:textColor="@android:color/white"/>
+
     <androidx.appcompat.widget.AppCompatTextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:text="@string/company_name"
-        android:textSize="24sp"
+        android:textSize="20sp"
         app:fontFamily="@font/fredoka_500"
-        android:textColor="@color/black"
-        android:layout_margin="8dp"/>
+        android:textColor="@android:color/white"
+        android:layout_margin="16dp"
+        android:alpha="0.8"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

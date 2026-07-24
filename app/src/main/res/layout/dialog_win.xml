@@ -2,11 +2,11 @@
 <FrameLayout android:id="@+id/winOverlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/appTheme"
+    android:background="@color/bg_overlay"
     android:visibility="visible"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <!-- #66000000 -->
+
     <!-- Rotating Ray -->
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/lottieRay"
@@ -38,23 +38,41 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="+20"
-            android:textColor="#FFD700"
+            android:textColor="@color/color_coin"
             android:textSize="28sp"
             android:padding="6dp"
-            android:textStyle="bold"/>
+            android:fontFamily="@font/fredoka_700"/>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- WIN TITLE -->
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/winTitle"
-        android:layout_width="wrap_content"
+    <!-- WIN TITLE AND WORD -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="120dp"
-        android:text="SIZ YUTDINGIZ!"
-        android:textSize="26sp"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"/>
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/winTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/win_title"
+            android:textSize="26sp"
+            android:textColor="@color/text_primary"
+            android:fontFamily="@font/fredoka_700"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/txtSolvedWord"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textSize="24sp"
+            android:letterSpacing="0.2"
+            android:textColor="@color/color_success"
+            android:fontFamily="@font/fredoka_700"/>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <!-- BUTTONS -->
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -73,10 +91,11 @@
             android:padding="12dp"
             android:background="@drawable/style_button_solided"
             android:drawablePadding="8dp"
-            android:text="x2 tanga (Reklama)"
-            android:backgroundTint="#FFD700"
+            android:text="@string/double_coins"
+            android:backgroundTint="@color/color_coin"
             android:drawableStart="@drawable/image_video_32px"
-            android:textColor="@color/black"/>
+            android:textColor="@color/black"
+            android:fontFamily="@font/fredoka_700"/>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnNext"
@@ -87,25 +106,25 @@
             android:drawablePadding="8dp"
             android:layout_height="48dp"
             android:layout_marginTop="8dp"
-            android:text="Keyingi bosqich"
-            android:textColor="@color/black"
-            android:drawableStart="@drawable/image_right_arrow"/>
+            android:text="@string/next_level"
+            android:textColor="@color/text_primary"
+            android:drawableStart="@drawable/image_right_arrow"
+            android:fontFamily="@font/fredoka_700"/>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:layout_marginTop="6dp"
-            android:text="Ortga qaytish"
+            android:text="@string/back"
             android:layout_gravity="center"
             android:gravity="center"
-            android:textColor="@color/black"
+            android:textColor="@color/text_primary"
             android:drawablePadding="8dp"
             android:drawableStart="@drawable/image_back_32px"
             android:background="@drawable/style_button"
-            android:padding="12dp"/>
+            android:padding="12dp"
+            android:fontFamily="@font/fredoka_700"/>
     </androidx.appcompat.widget.LinearLayoutCompat>
 
 </FrameLayout>
-
-

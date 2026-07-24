@@ -8,13 +8,16 @@ import com.android.billingclient.api.BillingClient.BillingResponseCode
 class BillingManager(
     private val fragment: Fragment,
     private val onPurchaseSuccess: (productId: String) -> Unit,
-    private val onPurchaseFailed: (errorCode: Int) -> Unit
+    private val onPurchaseFailed: (errorCode: Int) -> Unit,
+    private val onProductsLoaded: (List<ProductDetails>) -> Unit = {}
 ) {
     private val TAG = "BillingManager"
-    private val activity = fragment.requireActivity()
+    private val activity get() = fragment.activity
     private lateinit var billingClient: BillingClient
 
     private var availableProducts = mutableMapOf<String, ProductDetails>()
+    private var reconnectAttempts = 0
+    private val maxReconnectAttempts = 3
 
     init {
         Log.d(TAG, "BillingManager: Inisializatsiya boshlandi")
@@ -22,7 +25,12 @@ class BillingManager(
     }
 
     private fun setupBillingClient() {
-        billingClient = BillingClient.newBuilder(activity)
+        val act = activity
+        if (act == null) {
+            Log.e(TAG, "BillingManager: Activity is null during initialization")
+            return
+        }
+        billingClient = BillingClient.newBuilder(act)
             .setListener { billingResult, purchases ->
                 Log.d(TAG, "OnPurchasesUpdated: Kod = ${billingResult.responseCode}")
                 if (billingResult.responseCode == BillingResponseCode.OK && purchases != null) {
@@ -35,18 +43,23 @@ class BillingManager(
                     onPurchaseFailed(billingResult.responseCode)
                 }
             }
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build()
 
         startConnection()
     }
 
     private fun startConnection() {
+        if (!::billingClient.isInitialized) {
+            Log.e(TAG, "startConnection: billingClient is not initialized")
+            return
+        }
         Log.d(TAG, "Google Play'ga ulanishga harakat qilinmoqda...")
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingResponseCode.OK) {
                     Log.d(TAG, "Google Play'ga ulanish muvaffaqiyatli yakunlandi")
+                    reconnectAttempts = 0
                     loadAllAvailableProducts()
                     checkPurchases()
                 } else {
@@ -55,14 +68,28 @@ class BillingManager(
             }
             override fun onBillingServiceDisconnected() {
                 Log.w(TAG, "Google Play'dan aloqa uzildi. Qayta ulanish boshlanmoqda...")
-                startConnection()
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++
+                    val delayMillis = 2000L * reconnectAttempts
+                    Log.d(TAG, "Qayta ulanishga urinish: $reconnectAttempts. Kutish vaqti: $delayMillis ms")
+                    
+                    val handler = android.os.Handler(android.os.Looper.getMainLooper())
+                    handler.postDelayed({
+                        val act = activity
+                        if (act != null && !act.isFinishing && !act.isDestroyed) {
+                            startConnection()
+                        }
+                    }, delayMillis)
+                } else {
+                    Log.e(TAG, "Google Play ulanish chegarasi tugadi ($maxReconnectAttempts marta).")
+                }
             }
         })
     }
 
     private fun loadAllAvailableProducts() {
         val productIds = listOf(
-            "coins_100", "coins_500", "coins_1200", "coins_2500", "coins_6000", "premium_ads_free"
+            "coins_100", "coins_500", "coins_1200", "coins_2500", "coins_6000", "no_ads"
         )
 
         val productList = productIds.map {
@@ -75,12 +102,17 @@ class BillingManager(
         val params = QueryProductDetailsParams.newBuilder().setProductList(productList).build()
 
         Log.d(TAG, "Mahsulot ma'lumotlarini serverdan so'ralmoqda...")
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+        billingClient.queryProductDetailsAsync(params) { billingResult, result ->
+            val productDetailsList = result.productDetailsList
+            
             if (billingResult.responseCode == BillingResponseCode.OK) {
                 Log.d(TAG, "Mahsulotlar muvaffaqiyatli yuklandi: ${productDetailsList.size} ta")
-                productDetailsList.forEach {
-                    availableProducts[it.productId] = it
-                    Log.d(TAG, "Yuklangan mahsulot: ${it.productId} - Narxi: ${it.oneTimePurchaseOfferDetails?.formattedPrice}")
+                productDetailsList.forEach { productDetails ->
+                    availableProducts[productDetails.productId] = productDetails
+                    Log.d(TAG, "Yuklangan mahsulot: ${productDetails.productId} - Narxi: ${productDetails.oneTimePurchaseOfferDetails?.formattedPrice}")
+                }
+                activity?.runOnUiThread {
+                    onProductsLoaded(productDetailsList)
                 }
             } else {
                 Log.e(TAG, "Mahsulotlarni yuklashda xato: ${billingResult.debugMessage}")
@@ -90,8 +122,9 @@ class BillingManager(
 
     fun launchPurchase(productId: String) {
         val productDetails = availableProducts[productId]
+        val act = activity
 
-        if (productDetails != null) {
+        if (productDetails != null && act != null) {
             Log.d(TAG, "Xarid oynasi ochilmoqda: $productId")
             val billingFlowParams = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
@@ -100,19 +133,22 @@ class BillingManager(
                         .build())
                 )
                 .build()
-            billingClient.launchBillingFlow(activity, billingFlowParams)
+            billingClient.launchBillingFlow(act, billingFlowParams)
         } else {
-            Log.e(TAG, "Xatolik: $productId haqida ma'lumot topilmadi (Map bo'sh)!")
+            Log.e(TAG, "Xatolik: $productId haqida ma'lumot topilmadi yoki Activity null!")
             loadAllAvailableProducts()
         }
     }
 
     private fun processPurchase(purchase: Purchase) {
         if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-            val productId = purchase.products[0]
+            // firstOrNull() — bo'sh ro'yxat holatida IndexOutOfBoundsException dan himoya
+            val productId = purchase.products.firstOrNull() ?: return
             Log.d(TAG, "Xarid qayta ishlanmoqda: $productId")
 
-            val isConsumable = !productId.contains("premium", ignoreCase = true)
+            // Aniq ro'yxat bilan tekshirish — "premium" so'ziga bog'liq emas
+            val nonConsumableProducts = setOf("no_ads", "premium_bundle")
+            val isConsumable = productId !in nonConsumableProducts
 
             if (isConsumable) {
                 Log.d(TAG, "Consumable mahsulot (tanga) aniqlandi. Consume qilinmoqda...")
@@ -122,7 +158,7 @@ class BillingManager(
                 billingClient.consumeAsync(consumeParams) { result, _ ->
                     if (result.responseCode == BillingResponseCode.OK) {
                         Log.d(TAG, "Mahsulot ishlatildi (consumed). Clientga xabar berildi.")
-                        activity.runOnUiThread { onPurchaseSuccess(productId) }
+                        activity?.runOnUiThread { onPurchaseSuccess(productId) }
                     }
                 }
             } else {
@@ -134,25 +170,31 @@ class BillingManager(
                     billingClient.acknowledgePurchase(acknowledgeParams) { result ->
                         if (result.responseCode == BillingResponseCode.OK) {
                             Log.d(TAG, "Premium tasdiqlandi (acknowledged).")
-                            activity.runOnUiThread { onPurchaseSuccess(productId) }
+                            activity?.runOnUiThread { onPurchaseSuccess(productId) }
                         }
                     }
                 } else {
                     Log.d(TAG, "Premium allaqachon tasdiqlangan.")
-                    activity.runOnUiThread { onPurchaseSuccess(productId) }
+                    activity?.runOnUiThread { onPurchaseSuccess(productId) }
                 }
             }
         }
     }
 
     fun checkPurchases() {
+        if (!::billingClient.isInitialized) {
+            Log.e(TAG, "checkPurchases: billingClient is not initialized")
+            return
+        }
         Log.d(TAG, "Eski xaridlarni tekshirish boshlandi...")
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
-        billingClient.queryPurchasesAsync(params) { result, purchases ->
-            Log.d(TAG, "Eski xaridlar topildi: ${purchases.size} ta")
-            purchases.forEach { processPurchase(it) }
+        billingClient.queryPurchasesAsync(params) { billingResult, purchases ->
+            if (billingResult.responseCode == BillingResponseCode.OK) {
+                Log.d(TAG, "Eski xaridlar topildi: ${purchases.size} ta")
+                purchases.forEach { processPurchase(it) }
+            }
         }
     }
 }

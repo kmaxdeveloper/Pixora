@@ -8,7 +8,7 @@
     <style name="Theme.Pixora" parent="Base.Theme.Pixora" />
 
     <style name="text">
-        <item name="android:textColor">@color/black</item>
+        <item name="android:textColor">@color/text_primary</item>
     </style>
 
     <style name="ImageStyle2">
@@ -29,9 +29,10 @@
     </style>
 
     <style name="letterBtn3">
-        <item name="android:layout_width">0dp</item> <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/style_button</item>
-        <item name="android:textColor">@color/black</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:fontFamily">@font/fredoka_700</item>
@@ -39,22 +40,32 @@
 
     <!-- GameFragment Word Btn Style -->
     <style name="wordBtn">
-        <item name="android:layout_height">55dp</item>
-        <item name="android:layout_width">55dp</item>
-        <item name="android:textColor">@color/black</item>
-        <item name="android:fontFamily">@font/fredoka_500</item>
-        <item name="android:background">@drawable/style_button</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:layout_height">70dp</item>
+        <item name="android:layout_width">70dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:fontFamily">@font/fredoka_700</item>
+        <item name="android:background">@drawable/word_btn_selector</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:layout_margin">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <!-- GameFragment Letter Btn Style -->
     <style name="letterBtn">
-        <item name="android:layout_width">60dp</item>
-        <item name="android:layout_height">60dp</item>
-        <item name="android:background">@drawable/style_button</item>
-        <item name="android:textColor">@color/black</item>
+        <item name="android:layout_width">75dp</item>
+        <item name="android:layout_height">75dp</item>
+        <item name="android:background">@drawable/letter_btn_selector</item>
+        <item name="android:textColor">@color/white</item>
         <item name="android:layout_margin">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/fredoka_700</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <style name="ImageStyle">

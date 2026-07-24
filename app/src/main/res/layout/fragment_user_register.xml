@@ -3,7 +3,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@color/white">
+    android:background="@color/bg_color">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBack"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:layout_margin="16dp"
+        android:padding="10dp"
+        android:src="@drawable/image_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:layout_width="wrap_content"
@@ -14,11 +24,11 @@
         android:text="@string/google_sign_in_text"
         android:textSize="24sp"
         android:gravity="center"
-        android:textColor="@color/black"
+        android:textColor="@color/text_primary"
         app:fontFamily="@font/fredoka_500"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:layout_marginStart="16dp"/>
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="24dp"/>
+
     <Button
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -31,8 +41,8 @@
         android:textAllCaps="false"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:backgroundTint="@color/red_50"
-        android:textColor="@color/black"
+        android:backgroundTint="@color/surface_color"
+        android:textColor="@color/text_primary"
         app:icon="@drawable/image_google"
         app:iconTint="@null"
         app:cornerRadius="8dp"

@@ -15,6 +15,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import uz.kmax.pixora.BuildConfig
 
 class AdmobManager(private var context: Context) {
     private var interstitialAd: InterstitialAd? = null
@@ -24,8 +25,8 @@ class AdmobManager(private var context: Context) {
     private var isRewardedAdLoading = false
     private var lastAdShowTime: Long = 0
     private val adShowInterval: Long = 30000
-    private val AD_UNIT_ID = "ca-app-pub-4664801446868642/1733125359"
-    private val AD_UNIT_ID_REWARDED = "ca-app-pub-4664801446868642/4461685883"
+    private val AD_UNIT_ID = BuildConfig.ADMOB_INTERSTITIAL_ID
+    private val AD_UNIT_ID_REWARDED = BuildConfig.ADMOB_REWARDED_ID
 
     private var onAdDismissListener: (() -> Unit)? = null
     private var onAdClickListener: (() -> Unit)? = null
@@ -58,13 +59,16 @@ class AdmobManager(private var context: Context) {
     }
 
     private fun loadRewardedAds(){
+        if (isRewardedAdLoading) return
+        isRewardedAdLoading = true
+        
         RewardedAd.load(
             context,
             AD_UNIT_ID_REWARDED,
             AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
-                    isRewardedAdLoading = true
+                    isRewardedAdLoading = false
                     rewardedAd = ad
                     setupCallbacksRewardedAds()
                 }
@@ -97,6 +101,8 @@ class AdmobManager(private var context: Context) {
         )
     }
 
+    private var onResultShowAdsCallback: ((Boolean) -> Unit)? = null
+
     private fun setupAdCallbacks() {
         interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdClicked() {
@@ -108,11 +114,15 @@ class AdmobManager(private var context: Context) {
                 lastAdShowTime = System.currentTimeMillis()
                 loadInterstitialAd()
                 onAdDismissListener?.invoke()
+                onResultShowAdsCallback?.invoke(true)
+                onResultShowAdsCallback = null
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 interstitialAd = null
                 loadInterstitialAd()
+                onResultShowAdsCallback?.invoke(false)
+                onResultShowAdsCallback = null
             }
 
             override fun onAdShowedFullScreenContent() {
@@ -122,17 +132,29 @@ class AdmobManager(private var context: Context) {
         }
     }
 
+    private var onRewardedCallback: ((Int, Boolean) -> Unit)? = null
+    private var earnedReward: Int = 0
+
     private fun setupCallbacksRewardedAds(){
         rewardedAd?.fullScreenContentCallback =
             object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     rewardedAd = null
+                    loadRewardedAds()
                     onRewardedListener?.invoke(1)
+                    
+                    // Callbackni faqat yopilganda chaqiramiz
+                    onRewardedCallback?.invoke(earnedReward, earnedReward > 0)
+                    onRewardedCallback = null
+                    earnedReward = 0
                 }
 
                 override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                     rewardedAd = null
+                    loadRewardedAds()
                     onRewardedListener?.invoke(0)
+                    onRewardedCallback?.invoke(0, false)
+                    onRewardedCallback = null
                 }
 
                 override fun onAdShowedFullScreenContent() {
@@ -141,19 +163,18 @@ class AdmobManager(private var context: Context) {
                 }
 
                 override fun onAdImpression() {
-                    rewardedAd = null
                     onRewardedListener?.invoke(3)
                 }
 
                 override fun onAdClicked() {
-                    // Called when an ad is clicked.
                     onRewardedListener?.invoke(4)
                 }
             }
     }
 
-    fun showInterstitialAd(activity: Activity,onResultShowAds: ((boolean:Boolean) -> Unit)? = null) {
+    fun showInterstitialAd(activity: Activity, onResultShowAds: ((boolean:Boolean) -> Unit)? = null) {
         if (interstitialAd != null) {
+            onResultShowAdsCallback = onResultShowAds
             interstitialAd?.show(activity)
         } else {
             onResultShowAds?.invoke(false)
@@ -177,14 +198,14 @@ class AdmobManager(private var context: Context) {
         }
     }
 
-    fun showRewardedAds(activity: Activity,onResultShowAds: ((reward:Int, adsStatus : Boolean) -> Unit)? = null){
+    fun showRewardedAds(activity: Activity, onResultShowAds: ((reward:Int, adsStatus : Boolean) -> Unit)? = null){
         if (rewardedAd != null) {
+            onRewardedCallback = onResultShowAds
+            earnedReward = 0
             rewardedAd?.show(
                 activity,
                 OnUserEarnedRewardListener { rewardItem ->
-                    val rewardAmount: Int = rewardItem.amount
-                    onResultShowAds?.invoke(rewardAmount, true)
-                    val rewardType = rewardItem.type
+                    earnedReward = rewardItem.amount
                 }
             )
         }else{

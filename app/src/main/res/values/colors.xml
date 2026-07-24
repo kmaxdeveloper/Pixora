@@ -6,11 +6,54 @@
     <color name="teal_200">#64FFDA</color>
     <color name="grey_likewise">#777777</color>
     <color name="grey_100">#F5F5F5</color>
+    <color name="grey_200">#EEEEEE</color>
+    <color name="grey_300">#E0E0E0</color>
     <color name="light_blue_300">#4FC3F7</color>
     <color name="light_blue_400">#29B6F6</color>
-    <color name="light_blue_900">#29B6F6</color>
+    <color name="light_blue_900">#0D47A1</color>
     <color name="light_blue_50">#E1F5FE</color>
     <color name="orange_1">#FFD700</color>
     <color name="legend_price_color">#9734C7</color>
     <color name="gold_price_color">#DA8E19</color>
+
+    <!-- Semantic Colors (Light Mode) -->
+    <color name="bg_color">#F5F7FA</color>
+    <color name="bg_overlay">#E6F5F7FA</color>
+    <color name="surface_color">#FFFFFF</color>
+    <color name="text_primary">#333333</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_tertiary">#555555</color>
+    <color name="text_inverse">#FFFFFF</color>
+    
+    <color name="color_success">#4CAF50</color>
+    <color name="color_danger">#F44336</color>
+    <color name="color_danger_dark">#D32F2F</color>
+    <color name="color_warning">#FF9800</color>
+    <color name="color_coin">#FFD700</color>
+    
+    <color name="color_overlay">#CC000000</color>
+    <color name="color_overlay_light">#66000000</color>
+    <color name="icon_primary">#0800FF</color>
+    <color name="shop_item_bg">#FFFFFF</color>
+    <color name="shop_item_text">#0D47A1</color>
+    <color name="shop_item_btn">#FF3D00</color>
+
+    <!-- UI Component Colors -->
+    <color name="button_bg">#E1F5FE</color>
+    <color name="button_stroke">#29B6F6</color>
+    <color name="image_bg_stroke">#333333</color>
+    <color name="accent_stroke">#0073FF</color>
+    <color name="accent_solid">#00DAFF</color>
+
+    <!-- Gradient Colors -->
+    <color name="gradient_start">#4C8BFF</color>
+    <color name="gradient_end">#6AC9FF</color>
+
+    <!-- Shop Gradient Colors -->
+    <color name="shop_gold_start">#F2C94C</color>
+    <color name="shop_gold_end">#F2994A</color>
+    <color name="shop_legend_start">#8E2DE2</color>
+    <color name="shop_legend_end">#4A00E0</color>
+    <color name="shop_blue_start">#56CCF2</color>
+    <color name="shop_blue_end">#2F80ED</color>
 </resources>

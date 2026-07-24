@@ -71,24 +71,7 @@ class SignInManager(private val context: Context) {
         }
     }
 
-    // FIREBASE SIGN-IN
-    private fun firebaseAuthSignIn2(idToken: String?) {
-        if (idToken == null) {
-            Log.e("GoogleAuth", "ID Token bo'sh jigar!")
-            return
-        }
 
-        val credential = GoogleAuthProvider.getCredential(idToken, null)
-
-        firebaseAuth.signInWithCredential(credential)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Log.d("GoogleAuth", "Firebasega kirildi jigar!")
-                } else {
-                    Log.e("GoogleAuth", "Firebase xato berdi: ${task.exception?.message}")
-                }
-            }
-    }
 
     suspend fun firebaseAuthSignIn(idToken: String?) {
         if (idToken.isNullOrEmpty()) {

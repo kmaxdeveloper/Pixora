@@ -15,7 +15,6 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.ImageView
 import androidx.appcompat.widget.AppCompatTextView
-import androidx.core.view.isVisible
 import uz.kmax.pixora.R
 import uz.kmax.pixora.data.ads.AdsManager
 import uz.kmax.pixora.data.helper.DialogHelper
@@ -25,34 +24,32 @@ class WinDialog(private val context: Context) {
 
     private var nextClickListener: ((reward: Int) -> Unit)? = null
     private var backClickListener: ((reward: Int) -> Unit)? = null
-    private var rewardAdLoader: ((onRewardEarned: () -> Unit) -> Unit)? = null
+    private var rewardAdLoader: ((onResult: (Boolean) -> Unit) -> Unit)? = null
 
-    // Listenerlar
     fun setOnNextListener(f: (Int) -> Unit) { nextClickListener = f }
     fun setOnBackListener(f: (Int) -> Unit) { backClickListener = f }
-    fun setOnRewardAdLoad(f: (onWin: () -> Unit) -> Unit) { rewardAdLoader = f }
+    fun setOnRewardAdLoad(f: (onResult: (Boolean) -> Unit) -> Unit) { rewardAdLoader = f }
 
-    fun show(baseReward: Int, adsManager: AdsManager) {
+    fun show(baseReward: Int, adsManager: AdsManager, solvedWord: String) {
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val binding = DialogWinBinding.inflate(LayoutInflater.from(context))
         dialog.setContentView(binding.root)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.parseColor("#A6000000")))
         dialog.setCancelable(false)
+        
         dialog.window?.setFlags(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         )
-
         hideSystemUI(dialog)
         dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
 
         DialogHelper.showWithoutNavigation(dialog)
 
         var currentReward = baseReward
-
-        // 1. Boshlang'ich holat
         binding.lottieRay.playAnimation()
         binding.coinText.text = "+$baseReward"
+        binding.txtSolvedWord.text = solvedWord.uppercase()
         dialog.show()
 
         binding.btnX2.alpha = 0.5f
@@ -61,163 +58,140 @@ class WinDialog(private val context: Context) {
         if (adsManager.admobRewardedAdsReady()) {
             activateX2Button(binding)
         } else {
-            checkAdAvailability(binding,adsManager)
+            binding.root.postDelayed({
+                if (adsManager.admobRewardedAdsReady()) activateX2Button(binding)
+            }, 2000)
         }
 
+        var adRequestInProgress = false
 
-        // 2. X2 Tugmasi (Reklama va Tangalar uchishi)
         binding.btnX2.setOnClickListener {
-            rewardAdLoader?.invoke {
-                // 1. Reklama yopilgach, 1 soniya kutamiz (UI o'ziga kelishi uchun)
-                binding.root.postDelayed({
+            if (adRequestInProgress) return@setOnClickListener
+            adRequestInProgress = true
+            binding.btnX2.isEnabled = false // prevent double click on ad button
 
-                    binding.btnX2.isEnabled = false
-                    binding.btnX2.animate().alpha(0f).setDuration(500)
+            rewardAdLoader?.invoke { success ->
+                if (success) {
+                    // Ad succeeded, start animation. Disable Next/Back to force watching animation
+                    binding.btnNext.isEnabled = false
+                    binding.btnBack.isEnabled = false
 
-                    // 2. Tangalarni bittalab, oraliq masofa bilan chiqaramiz
-                    for (i in 0..6) {
-                        binding.root.postDelayed({
-                            flyCoin(binding)
-                        }, (i * 300).toLong()) // Har bir tanga orasida 0.3 soniya farq
-                    }
-
-                    // 3. Raqamlar aylanishini hamma tangalar yetib borganda boshlaymiz
-                    // (6-tanga * 300ms) + 1500ms animatsiya = taxminan 3300ms
                     binding.root.postDelayed({
-                        val oldReward = currentReward
-                        currentReward = baseReward * 2
-                        animateTextValue(binding.coinText, oldReward, currentReward)
-                    }, 3000)
+                        binding.btnX2.animate().alpha(0f).setDuration(500)
 
-                }, 1000) // Reklamadan qaytgandagi eng muhim delay!
+                        for (i in 0..6) {
+                            binding.root.postDelayed({ flyCoin(binding) }, (i * 200).toLong())
+                        }
+
+                        binding.root.postDelayed({
+                            val oldReward = currentReward
+                            currentReward = baseReward * 2
+                            animateTextValue(binding.coinText, oldReward, currentReward)
+                            
+                            // Re-enable Next/Back after animation is done
+                            binding.btnNext.isEnabled = true
+                            binding.btnBack.isEnabled = true
+                            adRequestInProgress = false
+                        }, 2500)
+                    }, 500)
+                } else {
+                    // Ad failed or cancelled, re-enable x2 button
+                    binding.btnX2.isEnabled = true
+                    adRequestInProgress = false
+                }
             }
         }
 
-        // 3. Next Tugmasi
-        binding.btnNext.setOnClickListener {
+        binding.btnNext.setOnClickListener { 
+            binding.btnNext.isEnabled = false
+            binding.btnBack.isEnabled = false
             dialog.dismiss()
-            nextClickListener?.invoke(currentReward)
+            nextClickListener?.invoke(currentReward) 
         }
-
-        // 4. Back Tugmasi
-        binding.btnBack.setOnClickListener {
+        
+        binding.btnBack.setOnClickListener { 
+            binding.btnNext.isEnabled = false
+            binding.btnBack.isEnabled = false
             dialog.dismiss()
-            backClickListener?.invoke(currentReward)
+            backClickListener?.invoke(currentReward) 
         }
     }
 
-    // Tilla uchish animatsiyasi
     private fun flyCoin(binding: DialogWinBinding) {
+        val coinSize = dpToPx(40)
         val coin = ImageView(context).apply {
             setImageResource(R.drawable.image_leaf_coin)
-            // Tangani o'lchamini kattaroq qilamiz, ko'rinishi oson bo'lsin
-            layoutParams = ViewGroup.LayoutParams(250, 250)
-            elevation = 20f // Hammasidan ustida turishi shart!
+            layoutParams = ViewGroup.LayoutParams(coinSize, coinSize)
+            elevation = 30f
             alpha = 0f
         }
 
         val root = binding.root as ViewGroup
         root.addView(coin)
 
-        // View-lar tayyor bo'lishi uchun post qilamiz
         binding.root.post {
             val startLoc = IntArray(2)
             val endLoc = IntArray(2)
 
-            // Ekranga nisbatan aniq koordinatalarni olish
             binding.btnX2.getLocationOnScreen(startLoc)
             binding.coinIcon.getLocationOnScreen(endLoc)
 
-            // Dialog ichidagi koordinataga o'girish (chunki Dialog fullscreen)
-            val startX = startLoc[0].toFloat() + (binding.btnX2.width / 4)
-            val startY = startLoc[1].toFloat()
+            coin.x = startLoc[0].toFloat() + (binding.btnX2.width / 2)
+            coin.y = startLoc[1].toFloat()
 
-            val endX = endLoc[0].toFloat() + (binding.coinIcon.width / 4)
-            val endY = endLoc[1].toFloat()
-
-            coin.x = startX
-            coin.y = startY
-
-            // ANIMATSIYA: Sekin va trayektoriya bilan
             coin.animate()
-                .x(endX)
-                .y(endY)
+                .x(endLoc[0].toFloat())
+                .y(endLoc[1].toFloat())
                 .alpha(1f)
-                .scaleX(0.7f)
-                .scaleY(0.7f)
-                .setDuration(1500) // 1.5 soniya - juda sekin va aniq ko'rinadi
-                .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+                .scaleX(0.8f)
+                .scaleY(0.8f)
+                .setDuration(1200)
+                .setInterpolator(android.view.animation.AccelerateInterpolator())
                 .withEndAction {
                     root.removeView(coin)
-                    // Matn "sakrashi"
-                    binding.coinText.animate().scaleX(1.4f).scaleY(1.4f).setDuration(200).withEndAction {
-                        binding.coinText.animate().scaleX(1.0f).scaleY(1.0f).setDuration(200)
+                    binding.coinText.animate().scaleX(1.3f).scaleY(1.3f).setDuration(150).withEndAction {
+                        binding.coinText.animate().scaleX(1.0f).scaleY(1.0f).setDuration(150)
                     }
                 }
                 .start()
         }
     }
 
-    // Sonlarni animatsiya bilan o'zgartirish
     private fun animateTextValue(textView: AppCompatTextView, start: Int, end: Int) {
-        textView.post {
-            val animator = ValueAnimator.ofInt(start, end)
-            animator.duration = 800
-            animator.addUpdateListener { anim ->
-                val v = anim.animatedValue.toString()
-                textView.text = "+$v"
-                Log.d("WIN_DIALOG", "Animation Text Working ! ")
-                // Majburiy chizdirish
-                textView.invalidate()
-            }
-            animator.start()
-        }
+        val animator = ValueAnimator.ofInt(start, end)
+        animator.duration = 600
+        animator.addUpdateListener { anim -> textView.text = "+${anim.animatedValue}" }
+        animator.start()
     }
+
+    private fun dpToPx(dp: Int): Int = (dp * context.resources.displayMetrics.density).toInt()
 
     private fun hideSystemUI(dialog: Dialog) {
         val window = dialog.window ?: return
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
-            val controller = window.insetsController
-            if (controller != null) {
-                controller.hide(WindowInsets.Type.navigationBars() or WindowInsets.Type.statusBars())
-                controller.systemBarsBehavior =
-                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            window.insetsController?.apply {
+                hide(WindowInsets.Type.navigationBars() or WindowInsets.Type.statusBars())
+                systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             }
         } else {
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = (
-                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            or View.SYSTEM_UI_FLAG_FULLSCREEN
-                    )
+            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
         }
-    }
-
-    private fun checkAdAvailability(binding: DialogWinBinding,adsManager: AdsManager) {
-        binding.root.postDelayed({
-            if (adsManager.admobRewardedAdsReady()) {
-                activateX2Button(binding)
-            } else {
-                // Agar hali ham yuklanmagan bo'lsa, yana 2 soniya kutib ko'rish mumkin
-                // (Lekin foydalanuvchi uzoq kutib qolmasligi kerak)
-            }
-        }, 2000)
     }
 
     private fun activateX2Button(binding: DialogWinBinding) {
         binding.btnX2.isEnabled = true
-        binding.btnX2.animate()
-            .alpha(1f) // Xiralikni yo'qotamiz
-            .scaleX(1.1f).scaleY(1.1f) // Bir marta "puls" beramiz
-            .setDuration(300)
-            .withEndAction {
-                binding.btnX2.animate().scaleX(1f).scaleY(1f).setDuration(200)
-            }
-            .start()
+        binding.btnX2.alpha = 1f
+        
+        val scaleDown = android.animation.ObjectAnimator.ofPropertyValuesHolder(
+            binding.btnX2,
+            android.animation.PropertyValuesHolder.ofFloat("scaleX", 1.05f),
+            android.animation.PropertyValuesHolder.ofFloat("scaleY", 1.05f)
+        )
+        scaleDown.duration = 800
+        scaleDown.repeatCount = android.animation.ObjectAnimator.INFINITE
+        scaleDown.repeatMode = android.animation.ObjectAnimator.REVERSE
+        scaleDown.start()
     }
 }

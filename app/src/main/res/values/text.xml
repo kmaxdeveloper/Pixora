@@ -1,17 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="google_sign_in">Google orqali kirish</string>
-    <string name="google_sign_in_text">O\'yin progressi saqlab qolish uchun Google orqali kiring\n Progress xavfsiz holatda serverda saqlanadi !.</string>
-    <string name="my_profile">My Profile</string>
-    <string name="userName">UserName</string>
-    <string name="userEmail">email@gmail.com</string>
-    <string name="userCoinCount">Coins : </string>
-    <string name="userLevelCount">Level : </string>
-    <string name="userStatus">Status : </string>
-    <string name="userPremium">Premium : </string>
-    <string name="userAchievements">Achievements : </string>
-    <string name="online"> Online</string>
-    <string name="userbase_value">10</string>
-    <string name="userNo"> No</string>
-
 </resources>
