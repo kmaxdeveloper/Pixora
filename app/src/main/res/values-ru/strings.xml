@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixora</string>
+    <string name="company_name">Kmax Programmers</string>
+    <string name="logout">Выйти</string>
+    <string name="achievement">Достижения</string>
+
+    <!-- ProfileFragment Strings -->
+    <string name="my_profile">Мой Профиль</string>
+    <string name="userName">Имя пользователя</string>
+    <string name="userEmail">email@gmail.com</string>
+    <string name="userCoinCount">Монеты : </string>
+    <string name="userLevelCount">Уровень : </string>
+    <string name="userStatus">Статус : </string>
+    <string name="userPremium">Премиум : </string>
+    <string name="userNoAds">Без рекламы : </string>
+    <string name="userAchievements">Достижения : </string>
+    <string name="achievement_first_win">Первая победа</string>
+    <string name="achievement_level_10">Любитель</string>
+    <string name="achievement_level_50">Профессионал</string>
+    <string name="achievement_coin_500">Коллекционер</string>
+    <string name="achievement_no_ads">Наш спонсор</string>
+    <string name="stat_value_placeholder"> %d</string>
+    <string name="status_active"> активен</string>
+    <string name="status_inactive"> неактивен</string>
+    <string name="premium_yes"> да</string>
+    <string name="premium_no"> нет</string>
+    <string name="online"> В сети</string>
+    <string name="userbase_value">10</string>
+    <string name="userNo"> Нет</string>
+    <string name="achievement_unlocked">Достижение разблокировано!</string>
+    <string name="achievement_locked">Достижение пока заблокировано!</string>
+    <string name="logout_success">Успешный выход из системы!</string>
+
+    <!-- UserRegisterFragment Strings -->
+    <string name="google_sign_in">Войти через Google</string>
+    <string name="google_sign_in_text">Войдите через Google, чтобы сохранить ваш прогресс в игре.\nПрогресс надежно хранится на сервере!</string>
+    <string name="login_error">Произошла ошибка при входе!</string>
+
+    <!-- ShopFragment Strings -->
+    <string name="shop_title">Магазин</string>
+    <string name="purchase_success_100">+100 монет добавлено!</string>
+    <string name="purchase_success_500">+500 монет добавлено!</string>
+    <string name="purchase_success_1200">+1200 монет добавлено!</string>
+    <string name="purchase_success_2500">+2500 монет добавлено!</string>
+    <string name="purchase_success_6000">+6000 монет добавлено!</string>
+    <string name="purchase_success_premium">Премиум активирован!</string>
+
+    <!-- Logout Dialog Strings -->
+    <string name="logout_title">🚪 Выход</string>
+    <string name="logout_message">Вы уверены, что хотите выйти? Все несохраненные данные могут быть утеряны.</string>
+    <string name="logout_confirm">Да, выйти</string>
+    <string name="logout_cancel">Нет, остаться</string>
+
+    <!-- Exit Dialog Strings -->
+    <string name="exit_title">Выход из игры</string>
+    <string name="exit_message">Вы уверены, что хотите выйти из игры?</string>
+    <string name="exit_confirm">Да, выйти</string>
+    <string name="exit_cancel">Нет, остаться</string>
+
+    <!-- Reset Dialog Strings -->
+    <string name="reset_title">Сброс прогресса</string>
+    <string name="reset_message">Вы уверены, что хотите удалить весь прогресс игры? Это действие нельзя отменить!</string>
+    <string name="reset_confirm">Да, сбросить</string>
+    <string name="reset_cancel">Нет, остаться</string>
+
+    <!-- Help Dialog Strings -->
+    <string name="help_title">Нужна помощь?</string>
+    <string name="help_message">Выберите одно для продолжения игры:</string>
+    <string name="hint_letter">Открыть букву</string>
+    <string name="hint_remove">Убрать лишние буквы</string>
+    <string name="hint_solve">Показать ответ</string>
+    <string name="hint_share">Спросить друга</string>
+    <string name="free">БЕСПЛАТНО</string>
+    <string name="close">Закрыть</string>
+
+    <!-- Common Game Messages -->
+    <string name="insufficient_coins">Недостаточно монет!</string>
+    <string name="load_error">Ошибка загрузки данных!</string>
+    <string name="internet_error_title">Нет подключения к интернету!</string>
+    <string name="internet_error_msg">Для работы приложения требуется интернет.\nОжидание подключения…</string>
+    <string name="retry">Повторить</string>
+    <string name="level_placeholder">Уровень %d</string>
+    <string name="max_level">MAX LEVEL</string>
+    <string name="share_message">Помоги мне найти это слово в игре Pixora! Это уровень %d. Скачать здесь: https://play.google.com/store/apps/details?id=uz.kmax.pixora</string>
+
+    <!-- End Game Strings -->
+    <string name="congratulations">Поздравляем!</string>
+    <string name="end_game_message">Вы успешно завершили все доступные уровни. Новые уровни будут добавлены скоро!</string>
+    <string name="back_to_menu">В меню</string>
+    
+    <!-- Daily Reward Strings -->
+    <string name="daily_reward_title">Ежедневный бонус!</string>
+    <string name="daily_reward_desc">Заходите каждый день, чтобы получать большие награды!</string>
+    <string name="reward_already_claimed">Награда на сегодня уже получена</string>
+    <string name="tap_to_claim">Нажмите, чтобы получить!</string>
+    <string name="bonus_available_tomorrow">Этот бонус откроется завтра</string>
+    <string name="bonus_in_n_days">Этот бонус будет доступен через %d дн.</string>
+    <string name="claim_n_coins">Забрать (+%d Монет)</string>
+    <string name="next_bonus_timer">Следующий бонус через: %02d:%02d:%02d</string>
+    <string name="bonus_ready">Бонус готов!</string>
+    <string name="day_n_placeholder">День %d</string>
+
+    <!-- Shop Descriptions -->
+    <string name="shop_desc_100">При покупке этого пакета на ваш счет будет добавлено 100 монет.</string>
+    <string name="shop_desc_500">При покупке этого пакета на ваш счет будет добавлено 500 монет и %d бонусных монет.</string>
+    <string name="shop_desc_1200">При покупке этого пакета на ваш счет будет добавлено 1200 монет и %d бонусных монет.</string>
+    <string name="shop_desc_2500">При покупке этого пакета на ваш счет будет добавлено 2500 монет и %d бонусных монет.</string>
+    <string name="shop_desc_6000">При покупке этого пакета на ваш счет будет добавлено 6000 монет и %d бонусных монет.</string>
+    <string name="shop_desc_no_ads">Версия без рекламы полностью удаляет всю обязательную рекламу (Баннеры и Межстраничные) и дает вам %d бонусных монет. Реклама за вознаграждение останется доступной.</string>
+    <string name="shop_desc_not_found">Информация об этом продукте недоступна.</string>
+
+    <!-- Win Dialog -->
+    <string name="win_title">ВЫ ПОБЕДИЛИ!</string>
+    <string name="double_coins">x2 монеты (Реклама)</string>
+    <string name="next_level">След. Уровень</string>
+    <string name="back">Назад</string>
+
+    <!-- Skip Level Dialog -->
+    <string name="skip_level_msg">Посмотрите рекламу, чтобы пропустить уровень</string>
+    <string name="watch_ad">Смотреть</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="music_title">Фоновая музыка</string>
+    <string name="sfx_title">Звуковые эффекты</string>
+    <string name="privacy_policy_title">Политика конфиденциальности</string>
+    <string name="reset_progress_btn">Сбросить прогресс игры</string>
+    <string name="progress_reset_success">Прогресс игры сброшен!</string>
+
+    <string name="language_title">Язык</string>
+    <string name="language_uzbek">O\'zbek</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="purchase_failed">Покупка не удалась (Код: %d)</string>
+    <string name="update_downloaded">Обновление загружено. Начало установки&#8230;</string>
+
+    <string name="bonus_label">+%d БОНУС</string>
+    <string name="ad_label">Реклама</string>
+    <string name="ad_go">ПЕРЕЙТИ</string>
+
+    <!-- Guest Purchase Warning -->
+    <string name="guest_warning_title">Покупка без профиля</string>
+    <string name="guest_warning_message">Вы не вошли в систему. Если вы совершите покупку без профиля, ваши товары (например, монеты) не смогут быть восстановлены при удалении приложения или смене устройства. Хотите сначала войти в систему?</string>
+    <string name="guest_continue">Продолжить как гость</string>
+    <string name="guest_login">Войти в профиль</string>
+
+    <!-- Progress Conflict Dialog -->
+    <string name="conflict_title">Конфликт прогресса</string>
+    <string name="conflict_message">В вашем аккаунте найден существующий прогресс. Какой из них вы хотите оставить? (Режим без рекламы и Премиум объединятся автоматически).</string>
+    <string name="conflict_local_choice">Оставить на телефоне\n(Уровень %1$d, Монеты %2$d)</string>
+    <string name="conflict_cloud_choice">Восстановить из облака\n(Уровень %1$d, Монеты %2$d)</string>
+    <string name="local_label">НА ТЕЛЕФОНЕ</string>
+    <string name="cloud_label">В ОБЛАКЕ</string>
+    <string name="keep_label">ОСТАВИТЬ</string>
+    <string name="restore_label">ВОССТАНОВИТЬ</string>
+    <string name="merge_note">* Режим без рекламы и Премиум объединятся автоматически.</string>
+</resources>

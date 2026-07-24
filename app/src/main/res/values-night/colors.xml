@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic Colors (Night Mode) -->
+    <color name="bg_color">#121212</color>
+    <color name="bg_overlay">#E6121212</color>
+    <color name="surface_color">#1E1E1E</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="text_tertiary">#A0A0A0</color>
+    <color name="text_inverse">#121212</color>
+    
+    <color name="color_success">#81C784</color>
+    <color name="color_danger">#E57373</color>
+    <color name="color_danger_dark">#EF5350</color>
+    <color name="color_warning">#FFB74D</color>
+    <color name="color_coin">#FFD700</color>
+    
+    <color name="color_overlay">#CC000000</color>
+    <color name="color_overlay_light">#99000000</color>
+    <color name="icon_primary">#90CAF9</color>
+    <color name="shop_item_bg">#1E1E1E</color>
+    <color name="shop_item_text">#BBDEFB</color>
+    <color name="shop_item_btn">#FF7043</color>
+
+    <!-- UI Component Colors (Night Mode) -->
+    <color name="button_bg">#2C2C2C</color>
+    <color name="button_stroke">#404040</color>
+    <color name="image_bg_stroke">#404040</color>
+    <color name="accent_stroke">#1976D2</color>
+    <color name="accent_solid">#0288D1</color>
+    <color name="appTheme">#1A73E8</color>
+
+    <!-- Shop Gradient Colors (Night Mode) -->
+    <color name="shop_gold_start">#B8860B</color> <!-- Darker gold -->
+    <color name="shop_gold_end">#A52A2A</color> <!-- Darker brown-orange -->
+    <color name="shop_legend_start">#4B0082</color> <!-- Darker indigo -->
+    <color name="shop_legend_end">#36006B</color> <!-- Even darker indigo -->
+    <color name="shop_blue_start">#005B8F</color> <!-- Darker blue -->
+    <color name="shop_blue_end">#003366</color> <!-- Even darker blue -->
+</resources>
