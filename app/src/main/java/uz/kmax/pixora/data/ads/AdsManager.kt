@@ -83,8 +83,18 @@ class AdsManager @Inject constructor(
         }
 
         val currentTime = System.currentTimeMillis()
-        // 60 soniyalik cool-down (Invalid Traffic oldini olish uchun)
+        
+        // 1. Interstitial cooldown (60 soniya)
         if (currentTime - lastAdShowTime < 60_000L) {
+            onResultShowAds?.invoke(false)
+            return
+        }
+
+        // 2. App Open reklamasidan keyingi cooldown (2 daqiqa)
+        // Bu foydalanuvchi ilovaga kirishi bilan App Open ko'rib, 
+        // darrov keyin yana Interstitial ko'rmasligi uchun.
+        val lastAppOpenTime = sharedPref.getLastAppOpenAdShowTime()
+        if (currentTime - lastAppOpenTime < 120_000L) {
             onResultShowAds?.invoke(false)
             return
         }

@@ -145,7 +145,13 @@ class SharedPref(var context: Context) {
         return preferences.getStringSet("UNLOCKED_ACHIEVEMENTS", emptySet())?.toList() ?: emptyList()
     }
 
-    // --- ADS LIMIT ---
+    // --- ADS LIMIT & TIMING ---
+    fun setLastAppOpenAdShowTime(time: Long) {
+        edit { putLong("last_app_open_ad_show_time", time) }
+    }
+
+    fun getLastAppOpenAdShowTime() = preferences.getLong("last_app_open_ad_show_time", 0L)
+
     fun getAdCountToday(): Int {
         val lastDate = preferences.getString("last_ad_date", "")
         val currentDate = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())

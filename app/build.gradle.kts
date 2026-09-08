@@ -14,8 +14,9 @@ android {
     }
 
     val admobAppId = project.findProperty("pixora.admob.app_id") as? String ?: "ca-app-pub-4664801446868642~2685323418"
-    val admobInterstitialId = project.findProperty("pixora.admob.interstitial_id") as? String ?: "ca-app-pub-4664801446868642/1733125359"
-    val admobRewardedId = project.findProperty("pixora.admob.rewarded_id") as? String ?: "ca-app-pub-4664801446868642/4461685883"
+    val admobInterstitialId = project.findProperty("pixora.admob.interstitial_id") as? String ?: "ca-app-pub-4664801446868642/6505605653"
+    val admobRewardedId = project.findProperty("pixora.admob.rewarded_id") as? String ?: "ca-app-pub-4664801446868642/2726142745"
+    val admobBannerId = project.findProperty("pixora.admob.banner_id") as? String ?: "ca-app-pub-4664801446868642/6949775434"
     val admobAppOpenId = project.findProperty("pixora.admob.app_open_id") as? String ?: "ca-app-pub-4664801446868642/4935970745"
     val yandexAdUnit = project.findProperty("pixora.yandex.ad_unit") as? String ?: "R-M-19500279-2"
     val yandexRewardedId = project.findProperty("pixora.yandex.rewarded_id") as? String ?: "R-M-19500279-3"
@@ -26,14 +27,15 @@ android {
         applicationId = "uz.kmax.pixora"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
         buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"$admobAppOpenId\"")
         buildConfigField("String", "YANDEX_AD_UNIT", "\"$yandexAdUnit\"")
         buildConfigField("String", "YANDEX_REWARDED_ID", "\"$yandexRewardedId\"")
@@ -104,7 +106,7 @@ dependencies {
     implementation("com.google.android.play:review-ktx:2.0.2")
     implementation (libs.play.services.auth)
 
-    implementation("com.android.billingclient:billing:8.0.0")
+    implementation("com.android.billingclient:billing:9.1.0")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")

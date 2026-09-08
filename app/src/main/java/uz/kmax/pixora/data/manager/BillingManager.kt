@@ -16,8 +16,6 @@ class BillingManager(
     private lateinit var billingClient: BillingClient
 
     private var availableProducts = mutableMapOf<String, ProductDetails>()
-    private var reconnectAttempts = 0
-    private val maxReconnectAttempts = 3
 
     init {
         Log.d(TAG, "BillingManager: Inisializatsiya boshlandi")
@@ -44,6 +42,7 @@ class BillingManager(
                 }
             }
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection() // PBL 8+ auto reconnection
             .build()
 
         startConnection()
@@ -59,7 +58,6 @@ class BillingManager(
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingResponseCode.OK) {
                     Log.d(TAG, "Google Play'ga ulanish muvaffaqiyatli yakunlandi")
-                    reconnectAttempts = 0
                     loadAllAvailableProducts()
                     checkPurchases()
                 } else {
@@ -67,22 +65,8 @@ class BillingManager(
                 }
             }
             override fun onBillingServiceDisconnected() {
-                Log.w(TAG, "Google Play'dan aloqa uzildi. Qayta ulanish boshlanmoqda...")
-                if (reconnectAttempts < maxReconnectAttempts) {
-                    reconnectAttempts++
-                    val delayMillis = 2000L * reconnectAttempts
-                    Log.d(TAG, "Qayta ulanishga urinish: $reconnectAttempts. Kutish vaqti: $delayMillis ms")
-                    
-                    val handler = android.os.Handler(android.os.Looper.getMainLooper())
-                    handler.postDelayed({
-                        val act = activity
-                        if (act != null && !act.isFinishing && !act.isDestroyed) {
-                            startConnection()
-                        }
-                    }, delayMillis)
-                } else {
-                    Log.e(TAG, "Google Play ulanish chegarasi tugadi ($maxReconnectAttempts marta).")
-                }
+                // Auto reconnection enabled, no manual logic needed here for simple cases
+                Log.w(TAG, "Google Play'dan aloqa uzildi. Kutamiz...")
             }
         })
     }

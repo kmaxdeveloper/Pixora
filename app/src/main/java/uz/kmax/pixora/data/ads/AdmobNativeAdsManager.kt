@@ -15,6 +15,7 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.yandex.mobile.ads.banner.BannerAdView
+import uz.kmax.pixora.BuildConfig
 import uz.kmax.pixora.R
 
 class AdmobNativeAdsManager {
@@ -30,7 +31,7 @@ class AdmobNativeAdsManager {
     }
 
     fun loadNativeAd(context : Context, yandexAdsManager: YandexAdsManager? = null) {
-        val adLoader = AdLoader.Builder(context, "ca-app-pub-4664801446868642/3345589923")
+        val adLoader = AdLoader.Builder(context, BuildConfig.ADMOB_BANNER_ID)
             .forNativeAd { ad: NativeAd ->
                 currentNativeAd?.destroy()
                 currentNativeAd = ad

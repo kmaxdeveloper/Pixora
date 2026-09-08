@@ -44,6 +44,8 @@ class AppOpenAdsManager @Inject constructor(
     private var yandexAdLoader: AppOpenAdLoader? = null
 
     private var isShowingAd = false
+    private val AD_SHOW_INTERVAL = 10 * 60 * 1000 // 10 daqiqa global cooldown
+    private var lastStopTimestamp: Long = 0L // Ilovadan chiqib ketgan vaqti
 
     init {
         application.registerActivityLifecycleCallbacks(this)
@@ -126,14 +128,31 @@ class AppOpenAdsManager @Inject constructor(
         
         if (isShowingAd) return
 
+        val currentTime = Date().time
+
+        // 1. Away duration check: Ilovadan chiqib 30 soniyadan kam vaqtda qaytgan bo'lsa ko'rsatmaymiz
+        // Bu o'yin jarayonida tasodifan chiqib qaytganda bezovta qilmaslik uchun.
+        if (lastStopTimestamp != 0L) {
+            val awayDuration = currentTime - lastStopTimestamp
+            if (awayDuration < 30_000L) {
+                return
+            }
+        }
+
+        // 2. Global Cooldown check: Oxirgi App Open reklamadan keyin kamida 10 daqiqa o'tgan bo'lishi kerak
+        val lastShowTime = sharedPref.getLastAppOpenAdShowTime()
+        if (currentTime - lastShowTime < AD_SHOW_INTERVAL) {
+            return
+        }
+
         if (!isAdAvailable()) {
             fetchAd()
             return
         }
 
         currentActivity?.let { activity ->
-            // Policy: Don't show app open ads on Splash screen if you want, 
-            // but here we check for any full screen activity
+            // Policy: Foydalanuvchi hozir qaysi ekranda turganini tekshirish (ixtiyoriy)
+            // Bizning holatda cooldown'lar allaqachon disruptive holatlarni kamaytiradi.
             if (admobAppOpenAd != null) {
                 showAdmob(activity)
             } else if (yandexAppOpenAd != null) {
@@ -147,6 +166,7 @@ class AppOpenAdsManager @Inject constructor(
             override fun onAdDismissedFullScreenContent() {
                 admobAppOpenAd = null
                 isShowingAd = false
+                sharedPref.setLastAppOpenAdShowTime(Date().time)
                 fetchAd()
             }
 
@@ -176,6 +196,7 @@ class AppOpenAdsManager @Inject constructor(
             override fun onAdDismissed() {
                 yandexAppOpenAd = null
                 isShowingAd = false
+                sharedPref.setLastAppOpenAdShowTime(Date().time)
                 fetchAd()
             }
 
@@ -188,6 +209,10 @@ class AppOpenAdsManager @Inject constructor(
     // DefaultLifecycleObserver
     override fun onStart(owner: LifecycleOwner) {
         showAdIfAvailable()
+    }
+
+    override fun onStop(owner: LifecycleOwner) {
+        lastStopTimestamp = Date().time
     }
 
     // ActivityLifecycleCallbacks
